@@ -45,12 +45,20 @@ def main():
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--config", type=Path, default=Path("configs/eval_states.json"))
     parser.add_argument("--episodes-per-task", type=int, default=20)
+    parser.add_argument("--states", type=Path, help="Explicit collection states grouped by task")
     parser.add_argument("--seed", type=int, default=2601210)
     args = parser.parse_args()
     if args.episodes_per_task < 1:
         parser.error("--episodes-per-task must be positive")
 
     config = json.loads(args.config.read_text())
+    states_by_task = json.loads(args.states.read_text()) if args.states else None
+    if states_by_task is not None:
+        if not states_by_task or set(states_by_task) - config["tasks"].keys():
+            parser.error("Unknown or empty collection tasks")
+        for task, states in states_by_task.items():
+            if not states or len({ep["episode"] for ep in states}) != len(states):
+                parser.error(f"Empty or duplicate episode IDs for {task}")
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "traces").mkdir(exist_ok=True)
     config_path = args.output / "collection.json"
@@ -61,6 +69,8 @@ def main():
         state_config=config, episodes_per_task=args.episodes_per_task, seed=args.seed,
         keep="native success and at least one verified grasp of the source object",
     )
+    if states_by_task is not None:
+        settings["collection_states"] = states_by_task
     if config_path.exists() and json.loads(config_path.read_text()) != settings:
         parser.error("Collection configuration changed. Use a new output directory.")
     config_path.write_text(json.dumps(settings, indent=2) + "\n")
@@ -77,16 +87,23 @@ def main():
             short = task.removeprefix("widowx_")
             task_cfg.update(short_name=short, control_freq=config["simpler_env"]["control_freq"],
                             sim_freq=config["simpler_env"]["sim_freq"])
-            for episode in range(args.episodes_per_task):
+            if states_by_task is None:
+                planned_states = []
+                for episode in range(args.episodes_per_task):
+                    seed = args.seed + task_idx * 10000 + episode
+                    rng = np.random.default_rng(seed)
+                    # Shift the source by 3–7 mm while keeping the target fixed.
+                    offset = rng.uniform(0.003, 0.007, 2) * rng.choice([-1, 1], 2)
+                    planned_states.append(dict(episode=episode, obj_episode_id=int(rng.integers(24)),
+                                               env_seed=seed, model_seed=seed,
+                                               source_xy_offset=offset.tolist()))
+            else:
+                planned_states = states_by_task.get(task, [])
+            for state in planned_states:
+                episode = state["episode"]
                 if (task, episode) in completed:
                     continue
-                seed = args.seed + task_idx * 10000 + episode
-                rng = np.random.default_rng(seed)
-                # Shift the source by 3–7 mm along each axis. Keep the target/overlay fixed.
-                offset = rng.uniform(0.003, 0.007, 2) * rng.choice([-1, 1], 2)
-                state = dict(episode=episode, obj_episode_id=int(rng.integers(24)), env_seed=seed,
-                             model_seed=seed, source_xy_offset=offset.tolist())
-                seed_policy(seed)
+                seed_policy(state["model_seed"])
                 record = dict(task=task, **state)
                 result = run_episode(policy, task_cfg, state, None, record=True)
                 images, actions, states = result.pop("trajectory")

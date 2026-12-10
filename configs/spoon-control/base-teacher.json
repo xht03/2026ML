@@ -1,0 +1,116 @@
+{
+  "widowx_spoon_on_towel": [
+    {
+      "episode": 0,
+      "obj_episode_id": 15,
+      "env_seed": 2612400,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.004659,
+        0.00415
+      ],
+      "target_xy_offset": [
+        0.006128,
+        0.003338
+      ]
+    },
+    {
+      "episode": 1,
+      "obj_episode_id": 17,
+      "env_seed": 2612401,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.005059,
+        0.004602
+      ],
+      "target_xy_offset": [
+        0.004755,
+        0.003555
+      ]
+    },
+    {
+      "episode": 2,
+      "obj_episode_id": 18,
+      "env_seed": 2612402,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.003206,
+        -0.003196
+      ],
+      "target_xy_offset": [
+        0.005301,
+        0.005309
+      ]
+    },
+    {
+      "episode": 3,
+      "obj_episode_id": 22,
+      "env_seed": 2612403,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.00487,
+        -0.006542
+      ],
+      "target_xy_offset": [
+        -0.005143,
+        -0.003822
+      ]
+    },
+    {
+      "episode": 4,
+      "obj_episode_id": 15,
+      "env_seed": 2612404,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.00429,
+        -0.004511
+      ],
+      "target_xy_offset": [
+        -0.004711,
+        -0.003244
+      ]
+    },
+    {
+      "episode": 5,
+      "obj_episode_id": 17,
+      "env_seed": 2612405,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.004234,
+        0.003612
+      ],
+      "target_xy_offset": [
+        0.004396,
+        0.003438
+      ]
+    },
+    {
+      "episode": 6,
+      "obj_episode_id": 18,
+      "env_seed": 2612406,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.006385,
+        -0.006789
+      ],
+      "target_xy_offset": [
+        0.006193,
+        0.00505
+      ]
+    },
+    {
+      "episode": 7,
+      "obj_episode_id": 22,
+      "env_seed": 2612407,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.003228,
+        0.005249
+      ],
+      "target_xy_offset": [
+        -0.006849,
+        0.006391
+      ]
+    }
+  ]
+}

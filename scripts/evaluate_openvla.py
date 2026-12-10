@@ -42,11 +42,12 @@ from simpler_env.utils.visualization import write_video  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SIMPLER_ROOT = REPO_ROOT / "third_party" / "SimplerEnv"
+OFFSET_FIELDS = ("source_xy_offset", "target_xy_offset")
 
 
 @contextmanager
 def episode_environment(task_cfg, episode_cfg):
-    """Initialize one reproducible episode. Optional source offsets are for collection."""
+    """Initialize one episode from an explicit layout and optional XY offsets."""
     control_mode = get_robot_control_mode(task_cfg["robot"], "openvla")
     env = build_maniskill2_env(
         task_cfg["env_name"],
@@ -64,12 +65,20 @@ def episode_environment(task_cfg, episode_cfg):
         random.seed(episode_cfg["env_seed"])
         np.random.seed(episode_cfg["env_seed"])
         episode_id = int(episode_cfg["obj_episode_id"])
-        if "source_xy_offset" in episode_cfg:
-            # Keep the target fixed, in particular the basket aligned with the overlay.
+        if any(key in episode_cfg for key in OFFSET_FIELDS):
             scene = env.unwrapped
             layouts = [np.array(xy, copy=True) for xy in scene._xy_configs]
-            layout = episode_id % (len(layouts) * len(scene._quat_configs)) // len(scene._quat_configs)
-            layouts[layout][0] += np.asarray(episode_cfg["source_xy_offset"])
+            layout = (episode_id % (len(layouts) * len(scene._quat_configs))
+                      // len(scene._quat_configs))
+            for index, key in enumerate(OFFSET_FIELDS):
+                if key not in episode_cfg:
+                    continue
+                if index == 1 and task_cfg["env_name"] == "PutEggplantInBasketScene-v0":
+                    raise ValueError("The basket must stay aligned with the rendered overlay")
+                offset = np.asarray(episode_cfg[key], dtype=float)
+                if offset.shape != (2,) or not np.isfinite(offset).all():
+                    raise ValueError(f"Invalid XY offset in {key}: {offset}")
+                layouts[layout][index] += offset
             scene._xy_configs = layouts
         obs, _ = env.reset(
             seed=episode_cfg["env_seed"],
@@ -96,8 +105,6 @@ STAGE_KEYS = ("moved_wrong_obj", "is_src_obj_grasped", "consecutive_grasp", "src
 
 
 def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record=False):
-    if "source_xy_offset" in episode_cfg and not record:
-        raise ValueError("Source jitter is only used for collecting training demonstrations")
     stages = dict.fromkeys(STAGE_KEYS, False)
     images, actions, states = [], [], []
     with episode_environment(task_cfg, episode_cfg) as (env, obs):
@@ -105,6 +112,15 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record
         if instruction != task_cfg["instruction"]:
             raise ValueError(f"State config instruction {task_cfg['instruction']!r} != {instruction!r}")
         policy.reset(instruction)
+        scene = env.unwrapped
+        shifted = any(key in episode_cfg for key in OFFSET_FIELDS)
+        if record or shifted:
+            source_init = scene.source_obj_pose.p.copy()
+            target_init = scene.target_obj_pose.p.copy()
+        if record:
+            first_close = first_grasp = first_stable_grasp = None
+            max_lift = 0.0
+            min_target_distance = float(np.linalg.norm(source_init[:2] - target_init[:2]))
         success = False
         steps = 0
         done = truncated = False
@@ -135,6 +151,18 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record
             for key in stages:
                 stages[key] |= bool(info.get(key, False))
             steps += 1
+            if record:
+                if first_close is None and control[-1] < 0:
+                    first_close = steps
+                if first_grasp is None and info.get("is_src_obj_grasped"):
+                    first_grasp = steps
+                if first_stable_grasp is None and info.get("consecutive_grasp"):
+                    first_stable_grasp = steps
+                source = scene.source_obj_pose.p
+                target = scene.target_obj_pose.p
+                max_lift = max(max_lift, float(source[2] - source_init[2]))
+                min_target_distance = min(min_target_distance,
+                                          float(np.linalg.norm(source[:2] - target[:2])))
             if done or truncated:
                 break
 
@@ -151,8 +179,12 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record
 
     result = dict(success=success, steps=steps, instruction=instruction,
                   video=video_path, video_error=video_error, **stages)
+    if record or shifted:
+        result.update(source_init_xyz=source_init.tolist(), target_init_xyz=target_init.tolist())
     if record:
-        result["trajectory"] = (images, actions, states)
+        result.update(trajectory=(images, actions, states), first_close=first_close,
+                      first_grasp=first_grasp, first_stable_grasp=first_stable_grasp,
+                      max_source_lift_m=max_lift, min_source_target_xy_m=min_target_distance)
     return result
 
 
@@ -198,6 +230,9 @@ def main() -> int:
         "model", "task", "episode", "obj_episode_id", "env_seed", "model_seed",
         "success", "steps", "instruction", "error", "video", *STAGE_KEYS, "video_error",
     ]
+    if any(any(key in ep for key in OFFSET_FIELDS)
+           for task in tasks for ep in cfg["tasks"][task][f"{args.split}_episodes"]):
+        fields.extend([*OFFSET_FIELDS, "source_init_xyz", "target_init_xyz"])
     if not write_header:
         with episodes_csv.open(newline="", encoding="utf-8") as f:
             if next(csv.reader(f)) != fields:
