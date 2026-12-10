@@ -202,8 +202,11 @@ def finetune(cfg: FinetuneConfig) -> None:
         vla = get_peft_model(vla, lora_config)
         vla.print_trainable_parameters()
 
-    # Wrap VLA in PyTorch DDP Wrapper for Multi-GPU Training
-    vla = DDP(vla, device_ids=[device_id], find_unused_parameters=True, gradient_as_bucket_view=True)
+    # A single GPU needs no parameter synchronization.
+    distributed = distributed_state.num_processes > 1
+    model = vla
+    if distributed:
+        model = DDP(vla, device_ids=[device_id], find_unused_parameters=True, gradient_as_bucket_view=True)
 
     # Create Optimizer =>> note that we default to a simple constant learning rate!
     trainable_params = [param for param in vla.parameters() if param.requires_grad]
@@ -237,7 +240,7 @@ def finetune(cfg: FinetuneConfig) -> None:
         cfg.data_root_dir,
         cfg.dataset_name,
         batch_transform,
-        resize_resolution=tuple(vla.module.config.image_sizes),
+        resize_resolution=tuple(vla.config.image_sizes),
         shuffle_buffer_size=cfg.shuffle_buffer_size,
         image_aug=cfg.image_aug,
         base_config=Path(cfg.vla_path) / "config.json" if cfg.use_base_action_bins else None,
@@ -270,12 +273,12 @@ def finetune(cfg: FinetuneConfig) -> None:
 
     # Train!
     with tqdm.tqdm(total=cfg.max_steps, leave=False) as progress:
-        vla.train()
+        model.train()
         optimizer.zero_grad()
         completed_steps = 0
         for batch_idx, batch in enumerate(dataloader):
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                output: CausalLMOutputWithPast = vla(
+                output: CausalLMOutputWithPast = model(
                     input_ids=batch["input_ids"].to(device_id),
                     attention_mask=batch["attention_mask"].to(device_id),
                     pixel_values=batch["pixel_values"].to(torch.bfloat16).to(device_id),
@@ -290,7 +293,7 @@ def finetune(cfg: FinetuneConfig) -> None:
             normalized_loss.backward()
 
             # Compute Accuracy and L1 Loss for Logging
-            action_logits = output.logits[:, vla.module.vision_backbone.featurizer.patch_embed.num_patches : -1]
+            action_logits = output.logits[:, vla.vision_backbone.featurizer.patch_embed.num_patches : -1]
             action_preds = action_logits.argmax(dim=2)
             action_gt = batch["labels"][:, 1:].to(action_preds.device)
             mask = action_gt > action_tokenizer.action_token_begin_idx
@@ -347,8 +350,9 @@ def finetune(cfg: FinetuneConfig) -> None:
                     save_dir = adapter_dir if cfg.use_lora else run_dir
                     if not cfg.save_latest_checkpoint_only:
                         save_dir = save_dir / f"step-{completed_steps}"
-                    vla.module.save_pretrained(save_dir)
-                dist.barrier()
+                    vla.save_pretrained(save_dir)
+                if distributed:
+                    dist.barrier()
 
             if completed_steps == cfg.max_steps:
                 break
@@ -359,12 +363,14 @@ def finetune(cfg: FinetuneConfig) -> None:
     # LoRA uses its own adapter directory. A full fine-tune saves its model in the run directory.
     if distributed_state.is_main_process:
         save_dir = adapter_dir if cfg.use_lora else run_dir
-        vla.module.save_pretrained(save_dir)
+        vla.save_pretrained(save_dir)
         processor.save_pretrained(run_dir)
         save_dataset_statistics(vla_dataset.dataset_statistics, run_dir)
         print(f"Saved final checkpoint at: {save_dir}")
-    if dist.is_available() and dist.is_initialized():
+    if distributed:
         dist.barrier()
+    if dist.is_initialized():
+        dist.destroy_process_group()
 
 
 if __name__ == "__main__":

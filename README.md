@@ -46,7 +46,7 @@ venv_openvla/bin/python scripts/build_rlds.py \
 ### 训练候选和开发评测
 
 ```bash
-WANDB_MODE=disabled venv_openvla/bin/torchrun --standalone --nnodes 1 --nproc-per-node 1 \
+WANDB_MODE=disabled venv_openvla/bin/python \
   scripts/train_openvla.py --vla_path downloads/openvla-7b \
   --data_root_dir data/final-mixed/tfds --dataset_name bridge_subset \
   --run_root_dir checkpoints/final/runs --adapter_tmp_dir checkpoints/final/adapters \
