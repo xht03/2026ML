@@ -46,12 +46,12 @@ OFFSET_FIELDS = ("source_xy_offset", "target_xy_offset")
 
 
 @contextmanager
-def episode_environment(task_cfg, episode_cfg):
+def episode_environment(task_cfg, episode_cfg, *, obs_mode="rgbd"):
     """Initialize one episode from an explicit layout and optional XY offsets."""
     control_mode = get_robot_control_mode(task_cfg["robot"], "openvla")
     env = build_maniskill2_env(
         task_cfg["env_name"],
-        obs_mode="rgbd",
+        obs_mode=obs_mode,
         robot=task_cfg["robot"],
         sim_freq=task_cfg["sim_freq"],
         control_mode=control_mode,

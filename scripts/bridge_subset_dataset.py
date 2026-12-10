@@ -131,7 +131,9 @@ class BridgeSubset(tfds.core.GeneratorBasedBuilder):
                 frames, actions, states = _read_episode(raw_path, episode_index)
             if len(frames) != len(actions) or len(actions) != len(states):
                 raise ValueError(f"Image/action/state alignment mismatch in episode {episode_index}")
-            n = len(actions)
+            n = ep.get("frame_stop", len(actions))
+            if "frame_stop" in ep and not (2 <= n <= len(actions)):
+                raise ValueError(f"Invalid frame_stop in episode {episode_index}")
             if n < 2:
                 continue
             instruction = ep["tasks"][0] if ep["tasks"] else ""
