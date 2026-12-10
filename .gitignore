@@ -1,7 +1,7 @@
 # 环境
-venv_openvla/
+venv_openvla
 .venv/
-.cache/
+.cache
 __pycache__/
 *.pyc
 
@@ -9,7 +9,7 @@ __pycache__/
 third_party/
 
 # 大文件：数据与权重
-downloads/
+downloads
 data/
 checkpoints/
 

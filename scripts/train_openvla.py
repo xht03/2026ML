@@ -20,6 +20,11 @@ Run with:
 """
 
 import os
+import random
+import numpy as np
+import tensorflow as tf
+
+tf.config.set_visible_devices([], "GPU")
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,29 +47,13 @@ import wandb
 from prismatic.models.backbones.llm.prompting import PurePromptBuilder, VicunaV15ChatPromptBuilder
 from prismatic.util.data_utils import PaddedCollatorForActionPrediction
 from prismatic.vla.action_tokenizer import ActionTokenizer
-from prismatic.vla.datasets import RLDSBatchTransform, RLDSDataset
+from prismatic.vla.datasets import RLDSBatchTransform
+from openvla_data import FixedActionBinsDataset
 from prismatic.vla.datasets.rlds.utils.data_utils import save_dataset_statistics
 
 from prismatic.extern.hf.configuration_prismatic import OpenVLAConfig
 from prismatic.extern.hf.modeling_prismatic import OpenVLAForActionPrediction
 from prismatic.extern.hf.processing_prismatic import PrismaticImageProcessor, PrismaticProcessor
-
-# --- Local TFDS lookup for bridge_subset -------------------------------------
-# 官方脚本假定数据集已在 TFDS 注册；我们的数据集是本地生成后直接用目录加载的。
-import tensorflow_datasets as tfds
-
-_orig_tfds_builder = tfds.builder
-
-
-def _local_tfds_builder(name, data_dir=None, **kwargs):
-    if name == "bridge_subset":
-        return tfds.builder_from_directory(
-            os.path.join(data_dir, "bridge_subset", "0.1.0")
-        )
-    return _orig_tfds_builder(name, data_dir=data_dir, **kwargs)
-
-
-tfds.builder = _local_tfds_builder
 
 # Sane Defaults
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -119,6 +108,10 @@ class FinetuneConfig:
     use_quantization: bool = False                                  # Whether to 4-bit quantize VLA for LoRA fine-tuning
                                                                     #   => CAUTION: Reduces memory but hurts performance
 
+    use_base_action_bins: bool = False
+    gradient_checkpointing: bool = False
+    seed: int = 0
+
     # Tracking Parameters
     wandb_project: str = "openvla"                                  # Name of W&B project to log to (use default!)
     wandb_entity: str = "stanford-voltron"                          # Name of entity to log under
@@ -131,11 +124,18 @@ class FinetuneConfig:
 def finetune(cfg: FinetuneConfig) -> None:
     print(f"Fine-tuning OpenVLA Model `{cfg.vla_path}` on `{cfg.dataset_name}`")
 
+    if min(cfg.max_steps, cfg.save_steps, cfg.batch_size, cfg.grad_accumulation_steps) < 1:
+        raise ValueError("Step counts and batch sizes must be positive")
+
     # [Validate] Ensure GPU Available & Set Device / Distributed Context
     assert torch.cuda.is_available(), "Fine-tuning assumes at least one GPU is available!"
     distributed_state = PartialState()
     torch.cuda.set_device(device_id := distributed_state.local_process_index)
     torch.cuda.empty_cache()
+    random.seed(cfg.seed)
+    np.random.seed(cfg.seed)
+    torch.manual_seed(cfg.seed)
+    tf.random.set_seed(cfg.seed)
 
     # Configure Unique Experiment ID & Log Directory
     exp_id = (
@@ -175,6 +175,7 @@ def finetune(cfg: FinetuneConfig) -> None:
     vla = AutoModelForVision2Seq.from_pretrained(
         cfg.vla_path,
         torch_dtype=torch.bfloat16,
+        attn_implementation="sdpa",
         quantization_config=quantization_config,
         low_cpu_mem_usage=True,
         trust_remote_code=True,
@@ -185,6 +186,9 @@ def finetune(cfg: FinetuneConfig) -> None:
         vla = prepare_model_for_kbit_training(vla)
     else:
         vla = vla.to(device_id)
+
+    if cfg.gradient_checkpointing:
+        vla.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     # [LoRA] Wrap Model w/ PEFT `LoraConfig` =>> by default we set `target_modules=all-linear`
     if cfg.use_lora:
@@ -229,13 +233,14 @@ def finetune(cfg: FinetuneConfig) -> None:
         image_transform=processor.image_processor.apply_transform,
         prompt_builder_fn=PurePromptBuilder if "v01" not in cfg.vla_path else VicunaV15ChatPromptBuilder,
     )
-    vla_dataset = RLDSDataset(
+    vla_dataset = FixedActionBinsDataset(
         cfg.data_root_dir,
         cfg.dataset_name,
         batch_transform,
         resize_resolution=tuple(vla.module.config.image_sizes),
         shuffle_buffer_size=cfg.shuffle_buffer_size,
         image_aug=cfg.image_aug,
+        base_config=Path(cfg.vla_path) / "config.json" if cfg.use_base_action_bins else None,
     )
 
     # [Important] Save Dataset Statistics =>> used to de-normalize actions for inference!
@@ -267,6 +272,7 @@ def finetune(cfg: FinetuneConfig) -> None:
     with tqdm.tqdm(total=cfg.max_steps, leave=False) as progress:
         vla.train()
         optimizer.zero_grad()
+        completed_steps = 0
         for batch_idx, batch in enumerate(dataloader):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 output: CausalLMOutputWithPast = vla(
@@ -307,9 +313,6 @@ def finetune(cfg: FinetuneConfig) -> None:
             recent_action_accuracies.append(action_accuracy.item())
             recent_l1_losses.append(action_l1_loss.item())
 
-            # Compute gradient step index
-            gradient_step_idx = batch_idx // cfg.grad_accumulation_steps
-
             # Compute smoothened train metrics
             #   =>> Equal to current step metrics when not using gradient accumulation
             #   =>> Otherwise, equal to the average of metrics observed over micro-batches used for gradient accumulation
@@ -317,13 +320,17 @@ def finetune(cfg: FinetuneConfig) -> None:
             smoothened_action_accuracy = sum(recent_action_accuracies) / len(recent_action_accuracies)
             smoothened_l1_loss = sum(recent_l1_losses) / len(recent_l1_losses)
 
-            # Push Metrics to W&B / stdout (every 10 gradient steps)
-            if distributed_state.is_main_process and gradient_step_idx % 10 == 0:
+            if (batch_idx + 1) % cfg.grad_accumulation_steps != 0:
+                continue
+            optimizer.step()
+            optimizer.zero_grad()
+            completed_steps += 1
+            progress.update()
+
+            if distributed_state.is_main_process and (completed_steps == 1 or completed_steps % 10 == 0):
                 print(
-                    f"[train] step {gradient_step_idx} "
-                    f"loss {smoothened_loss:.5f} "
-                    f"action_acc {smoothened_action_accuracy:.4f} "
-                    f"l1 {smoothened_l1_loss:.4f}",
+                    f"[train] step {completed_steps} loss {smoothened_loss:.5f} "
+                    f"action_acc {smoothened_action_accuracy:.4f} l1 {smoothened_l1_loss:.4f}",
                     flush=True,
                 )
                 wandb.log(
@@ -332,42 +339,30 @@ def finetune(cfg: FinetuneConfig) -> None:
                         "action_accuracy": smoothened_action_accuracy,
                         "l1_loss": smoothened_l1_loss,
                     },
-                    step=gradient_step_idx,
+                    step=completed_steps,
                 )
 
-            # Optimizer Step
-            if (batch_idx + 1) % cfg.grad_accumulation_steps == 0:
-                optimizer.step()
-                optimizer.zero_grad()
-                progress.update()
-
-            # Save Model Checkpoint =>> by default, only keeps the latest checkpoint, continually overwriting it!
-            if gradient_step_idx > 0 and gradient_step_idx % cfg.save_steps == 0:
+            if completed_steps % cfg.save_steps == 0 and completed_steps < cfg.max_steps:
                 if distributed_state.is_main_process:
-                    print(f"Saving Model Checkpoint for Step {gradient_step_idx}")
-
-                    # If LoRA, we first save adapter weights, then merge into full model; otherwise, default save!
                     save_dir = adapter_dir if cfg.use_lora else run_dir
-
-                    # Save Processor, LoRA adapter, and dataset statistics
-                    processor.save_pretrained(run_dir)
+                    if not cfg.save_latest_checkpoint_only:
+                        save_dir = save_dir / f"step-{completed_steps}"
                     vla.module.save_pretrained(save_dir)
-                    save_dataset_statistics(vla_dataset.dataset_statistics, run_dir)
-
-                # Wait for processor and adapter weights to be saved by main process
                 dist.barrier()
 
-            # Stop training when max_steps is reached
-            if gradient_step_idx == cfg.max_steps:
-                print(f"Max step {cfg.max_steps} reached! Stopping training...")
+            if completed_steps == cfg.max_steps:
                 break
 
-    # Final save: 只保存 LoRA adapter、processor 和子集统计量，不合并成 15 GB 全模型
-    if distributed_state.is_main_process and cfg.use_lora:
-        vla.module.save_pretrained(adapter_dir)
+    if completed_steps != cfg.max_steps:
+        raise RuntimeError(f"Expected {cfg.max_steps} optimizer steps, got {completed_steps}")
+
+    # LoRA uses its own adapter directory. A full fine-tune saves its model in the run directory.
+    if distributed_state.is_main_process:
+        save_dir = adapter_dir if cfg.use_lora else run_dir
+        vla.module.save_pretrained(save_dir)
         processor.save_pretrained(run_dir)
         save_dataset_statistics(vla_dataset.dataset_statistics, run_dir)
-        print(f"Saved final LoRA adapter at: {adapter_dir}")
+        print(f"Saved final checkpoint at: {save_dir}")
     if dist.is_available() and dist.is_initialized():
         dist.barrier()
 

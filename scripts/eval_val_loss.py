@@ -22,21 +22,6 @@ import tensorflow as tf  # noqa: E402
 
 tf.config.set_visible_devices([], "GPU")
 
-import tensorflow_datasets as tfds  # noqa: E402
-
-_orig_builder = tfds.builder
-
-
-def _local_builder(name, data_dir=None, **kwargs):
-    if name == "bridge_subset":
-        return tfds.builder_from_directory(
-            os.path.join(data_dir, "bridge_subset", "0.1.0")
-        )
-    return _orig_builder(name, data_dir=data_dir, **kwargs)
-
-
-tfds.builder = _local_builder
-
 from pathlib import Path  # noqa: E402
 
 import torch  # noqa: E402
@@ -46,7 +31,8 @@ from transformers import AutoModelForVision2Seq, AutoProcessor  # noqa: E402
 from prismatic.models.backbones.llm.prompting import PurePromptBuilder  # noqa: E402
 from prismatic.util.data_utils import PaddedCollatorForActionPrediction  # noqa: E402
 from prismatic.vla.action_tokenizer import ActionTokenizer  # noqa: E402
-from prismatic.vla.datasets import RLDSBatchTransform, RLDSDataset  # noqa: E402
+from prismatic.vla.datasets import RLDSBatchTransform
+from openvla_data import FixedActionBinsDataset  # noqa: E402
 
 
 def make_loader(args, processor):
@@ -56,14 +42,15 @@ def make_loader(args, processor):
         image_transform=processor.image_processor.apply_transform,
         prompt_builder_fn=PurePromptBuilder,
     )
-    dataset = RLDSDataset(
+    dataset = FixedActionBinsDataset(
         Path(args.data_root_dir),
         "bridge_subset",
         batch_transform,
         resize_resolution=(224, 224),
-        shuffle_buffer_size=100,
+        shuffle_buffer_size=max(100, args.batches * args.batch_size),
         train=False,  # val split
         image_aug=False,
+        base_config=Path(args.checkpoint) / "config.json" if args.use_base_action_bins else None,
     )
     collator = PaddedCollatorForActionPrediction(
         processor.tokenizer.model_max_length,
@@ -101,12 +88,17 @@ def main() -> None:
     parser.add_argument("--data-root-dir", default="data/bridge_subset/tfds")
     parser.add_argument("--batches", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--use-base-action-bins", action="store_true")
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--adapter", action="append", default=[],
         help="name=path；path 为空表示 Base",
     )
     args = parser.parse_args()
-    assert args.adapter, "至少提供一个 --adapter name=path"
+    if not args.adapter:
+        parser.error("Provide at least one --adapter name=path")
+    torch.manual_seed(args.seed)
+    tf.random.set_seed(args.seed)
 
     processor = AutoProcessor.from_pretrained(
         args.checkpoint, trust_remote_code=True

@@ -1,0 +1,91 @@
+diff --git a/prismatic/vla/datasets/rlds/dataset.py b/prismatic/vla/datasets/rlds/dataset.py
+index e9bcd93..f2aa3d5 100644
+--- a/prismatic/vla/datasets/rlds/dataset.py
++++ b/prismatic/vla/datasets/rlds/dataset.py
+@@ -539,6 +539,8 @@ def make_interleaved_dataset(
+         threads_per_dataset,
+         reads_per_dataset,
+     ):
++        dataset_kwargs = dataset_kwargs.copy()
++        dataset_kwargs.pop("dataset_statistics", None)
+         dataset_frame_transform_kwargs = (
+             dataset_kwargs.pop("dataset_frame_transform_kwargs")
+             if "dataset_frame_transform_kwargs" in dataset_kwargs
+diff --git a/prismatic/vla/datasets/rlds/oxe/configs.py b/prismatic/vla/datasets/rlds/oxe/configs.py
+index 2b8dcb9..9ffd360 100644
+--- a/prismatic/vla/datasets/rlds/oxe/configs.py
++++ b/prismatic/vla/datasets/rlds/oxe/configs.py
+@@ -90,6 +90,13 @@ OXE_DATASET_CONFIGS = {
+         "state_encoding": StateEncoding.POS_EULER,
+         "action_encoding": ActionEncoding.EEF_POS,
+     },
++    "bridge_subset": {  # 课程项目：BridgeData V2 任务相关子集（LeRobot 镜像）
++        "image_obs_keys": {"primary": "image_0", "secondary": None, "wrist": None},
++        "depth_obs_keys": {"primary": None, "secondary": None, "wrist": None},
++        "state_obs_keys": ["EEF_state", None, "gripper_state"],
++        "state_encoding": StateEncoding.POS_EULER,
++        "action_encoding": ActionEncoding.EEF_POS,
++    },
+     "taco_play": {
+         "image_obs_keys": {
+             "primary": "rgb_static",
+diff --git a/prismatic/vla/datasets/rlds/oxe/transforms.py b/prismatic/vla/datasets/rlds/oxe/transforms.py
+index cc9c687..c9499b5 100644
+--- a/prismatic/vla/datasets/rlds/oxe/transforms.py
++++ b/prismatic/vla/datasets/rlds/oxe/transforms.py
+@@ -86,6 +86,28 @@ def bridge_orig_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
+     return trajectory
+ 
+ 
++def bridge_subset_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
++    """课程项目子集：LeRobot 版本已经去掉了官方的首帧零动作，因此不裁掉第一帧。"""
++    trajectory["action"] = tf.concat(
++        [
++            trajectory["action"][:, :6],
++            binarize_gripper_actions(trajectory["action"][:, -1])[:, None],
++        ],
++        axis=1,
++    )
++    if "already_executed" in trajectory:
++        trajectory = tf.cond(
++            trajectory["already_executed"][0],
++            lambda: trajectory,
++            lambda: relabel_bridge_actions(trajectory),
++        )
++    else:
++        trajectory = relabel_bridge_actions(trajectory)
++    trajectory["observation"]["EEF_state"] = trajectory["observation"]["state"][:, :6]
++    trajectory["observation"]["gripper_state"] = trajectory["observation"]["state"][:, -1:]
++    return trajectory
++
++
+ def ppgm_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
+     trajectory["action"] = tf.concat(
+         [
+@@ -846,6 +868,7 @@ OXE_STANDARDIZATION_TRANSFORMS = {
+     "bridge_oxe": bridge_oxe_dataset_transform,
+     "bridge_orig": bridge_orig_dataset_transform,
+     "bridge_dataset": bridge_orig_dataset_transform,
++    "bridge_subset": bridge_subset_dataset_transform,
+     "ppgm": ppgm_dataset_transform,
+     "ppgm_static": ppgm_dataset_transform,
+     "ppgm_wrist": ppgm_dataset_transform,
+diff --git a/prismatic/vla/datasets/rlds/oxe/utils/droid_utils.py b/prismatic/vla/datasets/rlds/oxe/utils/droid_utils.py
+index 44175a2..fef03b2 100644
+--- a/prismatic/vla/datasets/rlds/oxe/utils/droid_utils.py
++++ b/prismatic/vla/datasets/rlds/oxe/utils/droid_utils.py
+@@ -3,7 +3,13 @@
+ from typing import Any, Dict
+ 
+ import tensorflow as tf
+-import tensorflow_graphics.geometry.transformation as tfg
++
++# 兼容性补丁：tensorflow_graphics 只被 DROID 数据集使用；
++# 本项目只用 Bridge 子集，没装它，因此做成可选导入。
++try:
++    import tensorflow_graphics.geometry.transformation as tfg
++except ModuleNotFoundError:  # pragma: no cover
++    tfg = None
+ 
+ 
+ def rmat_to_euler(rot_mat):

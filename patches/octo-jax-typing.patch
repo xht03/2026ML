@@ -1,0 +1,11 @@
+--- a/octo/utils/typing.py
++++ b/octo/utils/typing.py
+@@ -2,7 +2,7 @@
+ 
+ import jax
+ 
+-PRNGKey = jax.random.KeyArray
++PRNGKey = jax.Array
+ PyTree = Union[jax.typing.ArrayLike, Mapping[str, "PyTree"]]
+ Config = Union[Any, Mapping[str, "Config"]]
+ Params = Mapping[str, PyTree]

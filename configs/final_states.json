@@ -1,0 +1,213 @@
+{
+  "description": "期末正式评测清单。布局编号 13–22 未出现在期中存档评测中。开发仍用 10–12，仿真采集使用带物体位置偏移的布局。",
+  "simpler_env": {
+    "repo": "https://github.com/simpler-env/SimplerEnv",
+    "commit": "eddb5690749a1e34267807c0f7b5eede323918d7",
+    "control_freq": 5,
+    "sim_freq": 500,
+    "obj_variation_mode": "episode",
+    "note": "环境 seed 直接传给 reset，并同时设定 Python 与 NumPy 的随机源。物体布局由 obj_episode_id 及固定机器人初始位姿确定，每任务的 24 个预设布局循环。"
+  },
+  "tasks": {
+    "widowx_spoon_on_towel": {
+      "env_name": "PutSpoonOnTableClothInScene-v0",
+      "scene_name": "bridge_table_1_v1",
+      "robot": "widowx",
+      "rgb_overlay_path": "ManiSkill2_real2sim/data/real_inpainting/bridge_real_eval_1.png",
+      "robot_init": {
+        "x": 0.147,
+        "y": 0.028,
+        "quat_center": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "max_episode_steps": 60,
+      "instruction": "put the spoon on the towel",
+      "formal_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 13,
+          "env_seed": 20261210,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 14,
+          "env_seed": 20261211,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 15,
+          "env_seed": 20261212,
+          "model_seed": 0
+        },
+        {
+          "episode": 3,
+          "obj_episode_id": 16,
+          "env_seed": 20261213,
+          "model_seed": 0
+        },
+        {
+          "episode": 4,
+          "obj_episode_id": 17,
+          "env_seed": 20261214,
+          "model_seed": 0
+        },
+        {
+          "episode": 5,
+          "obj_episode_id": 18,
+          "env_seed": 20261215,
+          "model_seed": 0
+        },
+        {
+          "episode": 6,
+          "obj_episode_id": 19,
+          "env_seed": 20261216,
+          "model_seed": 0
+        },
+        {
+          "episode": 7,
+          "obj_episode_id": 20,
+          "env_seed": 20261217,
+          "model_seed": 0
+        },
+        {
+          "episode": 8,
+          "obj_episode_id": 21,
+          "env_seed": 20261218,
+          "model_seed": 0
+        },
+        {
+          "episode": 9,
+          "obj_episode_id": 22,
+          "env_seed": 20261219,
+          "model_seed": 0
+        }
+      ],
+      "dev_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 10,
+          "env_seed": 10,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 11,
+          "env_seed": 11,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 12,
+          "env_seed": 12,
+          "model_seed": 0
+        }
+      ]
+    },
+    "widowx_put_eggplant_in_basket": {
+      "env_name": "PutEggplantInBasketScene-v0",
+      "scene_name": "bridge_table_1_v2",
+      "robot": "widowx_sink_camera_setup",
+      "rgb_overlay_path": "ManiSkill2_real2sim/data/real_inpainting/bridge_sink.png",
+      "robot_init": {
+        "x": 0.127,
+        "y": 0.06,
+        "quat_center": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "max_episode_steps": 120,
+      "instruction": "put eggplant into yellow basket",
+      "formal_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 13,
+          "env_seed": 20261210,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 14,
+          "env_seed": 20261211,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 15,
+          "env_seed": 20261212,
+          "model_seed": 0
+        },
+        {
+          "episode": 3,
+          "obj_episode_id": 16,
+          "env_seed": 20261213,
+          "model_seed": 0
+        },
+        {
+          "episode": 4,
+          "obj_episode_id": 17,
+          "env_seed": 20261214,
+          "model_seed": 0
+        },
+        {
+          "episode": 5,
+          "obj_episode_id": 18,
+          "env_seed": 20261215,
+          "model_seed": 0
+        },
+        {
+          "episode": 6,
+          "obj_episode_id": 19,
+          "env_seed": 20261216,
+          "model_seed": 0
+        },
+        {
+          "episode": 7,
+          "obj_episode_id": 20,
+          "env_seed": 20261217,
+          "model_seed": 0
+        },
+        {
+          "episode": 8,
+          "obj_episode_id": 21,
+          "env_seed": 20261218,
+          "model_seed": 0
+        },
+        {
+          "episode": 9,
+          "obj_episode_id": 22,
+          "env_seed": 20261219,
+          "model_seed": 0
+        }
+      ],
+      "dev_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 10,
+          "env_seed": 10,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 11,
+          "env_seed": 11,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 12,
+          "env_seed": 12,
+          "model_seed": 0
+        }
+      ]
+    }
+  }
+}

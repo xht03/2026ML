@@ -15,6 +15,7 @@ import os
 import random
 import time
 import traceback
+from contextlib import contextmanager
 from pathlib import Path
 
 # mediapy 通过 PATH 查找 ffmpeg；venv_openvla/bin 里有链接好的二进制
@@ -30,7 +31,6 @@ os.environ["DISPLAY"] = ""
 
 import numpy as np  # noqa: E402
 
-from simpler_env.policies.openvla.openvla_model import OpenVLAInference  # noqa: E402
 from simpler_env.utils.env.env_builder import (  # noqa: E402
     build_maniskill2_env,
     get_robot_control_mode,
@@ -44,7 +44,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SIMPLER_ROOT = REPO_ROOT / "third_party" / "SimplerEnv"
 
 
-def run_episode(policy, task_cfg, episode_cfg, video_dir: Path):
+@contextmanager
+def episode_environment(task_cfg, episode_cfg):
+    """Initialize one reproducible episode. Optional source offsets are for collection."""
     control_mode = get_robot_control_mode(task_cfg["robot"], "openvla")
     env = build_maniskill2_env(
         task_cfg["env_name"],
@@ -61,6 +63,14 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path):
     try:
         random.seed(episode_cfg["env_seed"])
         np.random.seed(episode_cfg["env_seed"])
+        episode_id = int(episode_cfg["obj_episode_id"])
+        if "source_xy_offset" in episode_cfg:
+            # Keep the target fixed, in particular the basket aligned with the overlay.
+            scene = env.unwrapped
+            layouts = [np.array(xy, copy=True) for xy in scene._xy_configs]
+            layout = episode_id % (len(layouts) * len(scene._quat_configs)) // len(scene._quat_configs)
+            layouts[layout][0] += np.asarray(episode_cfg["source_xy_offset"])
+            scene._xy_configs = layouts
         obs, _ = env.reset(
             seed=episode_cfg["env_seed"],
             options={
@@ -73,47 +83,82 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path):
                     ),
                 },
                 "obj_init_options": {
-                    "episode_id": int(episode_cfg["obj_episode_id"])
+                    "episode_id": episode_id
                 },
             },
         )
-        instruction = env.get_language_instruction()
-        policy.reset(instruction)
-
-        image = get_image_from_maniskill2_obs_dict(env, obs)
-        images = [image]
-        success = False
-        steps = 0
-        done = truncated = False
-        while not (done or truncated):
-            _, action = policy.step(image, instruction)
-            obs, reward, done, truncated, info = env.step(
-                np.concatenate(
-                    [action["world_vector"], action["rot_axangle"], action["gripper"]]
-                )
-            )
-            # 严格使用环境原生 success，不用 done/terminated 代替
-            success = bool(info["success"])
-            steps += 1
-            image = get_image_from_maniskill2_obs_dict(env, obs)
-            images.append(image)
-            if steps >= task_cfg["max_episode_steps"]:
-                break
-
-        video_path = (
-            video_dir
-            / task_cfg["short_name"]
-            / f"episode_{episode_cfg['episode']:02d}_{'success' if success else 'failure'}.mp4"
-        )
-        write_video(str(video_path), images, fps=5)
-        return success, steps, str(video_path), ""
+        yield env, obs
     finally:
         env.close()
 
 
+STAGE_KEYS = ("moved_wrong_obj", "is_src_obj_grasped", "consecutive_grasp", "src_on_target")
+
+
+def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record=False):
+    if "source_xy_offset" in episode_cfg and not record:
+        raise ValueError("Source jitter is only used for collecting training demonstrations")
+    stages = dict.fromkeys(STAGE_KEYS, False)
+    images, actions, states = [], [], []
+    with episode_environment(task_cfg, episode_cfg) as (env, obs):
+        instruction = env.unwrapped.get_language_instruction()
+        if instruction != task_cfg["instruction"]:
+            raise ValueError(f"State config instruction {task_cfg['instruction']!r} != {instruction!r}")
+        policy.reset(instruction)
+        success = False
+        steps = 0
+        done = truncated = False
+        for _ in range(task_cfg["max_episode_steps"]):
+            image = get_image_from_maniskill2_obs_dict(env, obs)
+            _, action = policy.step(image, instruction)
+            control = np.concatenate(
+                [action["world_vector"], action["rot_axangle"], action["gripper"]]
+            )
+            if control.shape != (7,) or not np.all(np.isfinite(control)):
+                raise ValueError(f"Invalid policy action: {control}")
+            if record:
+                from transforms3d.axangles import axangle2mat
+                from transforms3d.euler import mat2euler, quat2euler
+
+                pose = env.unwrapped.tcp.pose
+                angle = np.linalg.norm(control[3:6])
+                rotation = mat2euler(axangle2mat(control[3:6] / angle, angle)) if angle else (0, 0, 0)
+                opened = (control[6] + 1) / 2
+                actions.append([*control[:3], *rotation, opened])
+                gripper_qpos = float(env.unwrapped.agent.robot.get_qpos()[-1])
+                states.append([*pose.p, *quat2euler(pose.q), 0, gripper_qpos])
+            if record or video_dir is not None:
+                images.append(image)
+            obs, _, done, truncated, info = env.step(control)
+            # Keep task scoring tied to the environment's native success criterion.
+            success = bool(info["success"])
+            for key in stages:
+                stages[key] |= bool(info.get(key, False))
+            steps += 1
+            if done or truncated:
+                break
+
+        video_path, video_error = "", ""
+        if video_dir is not None:
+            final_image = get_image_from_maniskill2_obs_dict(env, obs)
+            path = (video_dir / task_cfg["short_name"]
+                    / f"episode_{episode_cfg['episode']:02d}_{'success' if success else 'failure'}.mp4")
+            try:
+                write_video(str(path), images + [final_image], fps=task_cfg["control_freq"])
+                video_path = str(path)
+            except Exception:
+                video_error = traceback.format_exc().replace("\n", " | ")
+
+    result = dict(success=success, steps=steps, instruction=instruction,
+                  video=video_path, video_error=video_error, **stages)
+    if record:
+        result["trajectory"] = (images, actions, states)
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model-label", required=True, choices=["base", "final"])
+    parser.add_argument("--model-label", required=True)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--adapter-path", default=None,
                         help="LoRA adapter 目录；Base 评测时不传")
@@ -130,10 +175,12 @@ def main() -> int:
         default="widowx_spoon_on_towel,widowx_put_eggplant_in_basket",
     )
     parser.add_argument("--config", default="configs/eval_states.json")
-    parser.add_argument("--episodes-csv", default="results/episodes.csv")
-    parser.add_argument("--summary-csv", default="results/results.csv")
-    parser.add_argument("--video-dir", default="results/videos")
+    parser.add_argument("--episodes-csv", default="results/dev/episodes.csv")
+    parser.add_argument("--summary-csv", default="results/dev/results.csv")
+    parser.add_argument("--video-dir", default="results/dev/videos")
     parser.add_argument("--max-episodes", type=int, default=None)
+    parser.add_argument("--no-video", action="store_true")
+    parser.add_argument("--device", default="cuda:0")
     args = parser.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
@@ -141,12 +188,29 @@ def main() -> int:
     sim = cfg["simpler_env"]
     tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
 
-    video_dir = Path(args.video_dir) / args.model_label
+    if args.max_episodes is not None and args.max_episodes <= 0:
+        parser.error("--max-episodes must be positive")
+    video_dir = None if args.no_video else Path(args.video_dir) / args.model_label
     episodes_csv = Path(args.episodes_csv)
     episodes_csv.parent.mkdir(parents=True, exist_ok=True)
-    write_header = not episodes_csv.exists()
+    write_header = not episodes_csv.exists() or episodes_csv.stat().st_size == 0
+    fields = [
+        "model", "task", "episode", "obj_episode_id", "env_seed", "model_seed",
+        "success", "steps", "instruction", "error", "video", *STAGE_KEYS, "video_error",
+    ]
+    if not write_header:
+        with episodes_csv.open(newline="", encoding="utf-8") as f:
+            if next(csv.reader(f)) != fields:
+                parser.error("Use a new --episodes-csv for the expanded diagnostic fields")
+        with episodes_csv.open(newline="", encoding="utf-8") as f:
+            if any(row["model"] == args.model_label and row["task"] in tasks
+                   for row in csv.DictReader(f)):
+                parser.error("This model/task already has rows. Use new output paths for a rerun.")
 
-    print(f"[{args.model_label}] loading OpenVLA {args.checkpoint} ...")
+    import torch
+    from openvla_policy import OpenVLAInference
+
+    print(f"[{args.model_label}] loading OpenVLA {args.checkpoint} ...", flush=True)
     policy = OpenVLAInference(
         saved_model_path=args.checkpoint,
         policy_setup="widowx_bridge",
@@ -157,27 +221,14 @@ def main() -> int:
         invert_gripper=args.invert_gripper,
         pre_resize=not args.no_preresize,
         blur_sigma=args.blur_sigma,
+        device=args.device,
     )
 
     summary = []
     with open(episodes_csv, "a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.DictWriter(f, fieldnames=fields)
         if write_header:
-            writer.writerow(
-                [
-                    "model",
-                    "task",
-                    "episode",
-                    "obj_episode_id",
-                    "env_seed",
-                    "model_seed",
-                    "success",
-                    "steps",
-                    "instruction",
-                    "error",
-                    "video",
-                ]
-            )
+            writer.writeheader()
 
         for task_name in tasks:
             task_cfg = dict(cfg["tasks"][task_name])
@@ -195,34 +246,24 @@ def main() -> int:
             successes = 0
             for ep in episodes:
                 t0 = time.time()
-                success, steps, video, error = False, 0, "", ""
+                error = ""
+                torch.manual_seed(ep["model_seed"])
                 try:
-                    success, steps, video, error = run_episode(
-                        policy, task_cfg, ep, video_dir
-                    )
-                except Exception:  # noqa: BLE001
+                    result = run_episode(policy, task_cfg, ep, video_dir)
+                except Exception:
                     error = traceback.format_exc().replace("\n", " | ")
-                    print(f"[ERROR] {task_name} ep {ep['episode']}: {error}")
-                successes += int(success)
-                writer.writerow(
-                    [
-                        args.model_label,
-                        task_name,
-                        ep["episode"],
-                        ep["obj_episode_id"],
-                        ep["env_seed"],
-                        ep["model_seed"],
-                        int(success),
-                        steps,
-                        task_cfg["instruction"],
-                        error,
-                        video,
-                    ]
-                )
+                    print(f"[ERROR] {task_name} ep {ep['episode']}: {error}", flush=True)
+                    result = dict(success=False, steps=0, instruction=task_cfg["instruction"])
+                successes += int(result["success"])
+                writer.writerow({
+                    **ep, **result, "success": int(result["success"]),
+                    "model": args.model_label, "task": task_name, "error": error,
+                })
                 f.flush()
                 print(
                     f"[{args.model_label}] {task_name} ep {ep['episode']:02d} "
-                    f"success={success} steps={steps} ({time.time()-t0:.1f}s)"
+                    f"success={result['success']} steps={result['steps']} ({time.time()-t0:.1f}s)",
+                    flush=True,
                 )
             summary.append((task_name, successes, len(episodes)))
 

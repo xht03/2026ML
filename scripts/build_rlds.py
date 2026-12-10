@@ -12,11 +12,13 @@ import argparse
 import os
 import sys
 from pathlib import Path
+from shutil import copyfile
 
 # 允许从仓库根目录直接运行
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bridge_subset_dataset import BridgeSubset  # noqa: E402
+from tensorflow_datasets.core.utils import gcs_utils  # noqa: E402
 
 
 def main() -> None:
@@ -34,8 +36,12 @@ def main() -> None:
     os.environ["BRIDGE_RAW_DIR"] = str(raw)
     os.environ["BRIDGE_MANIFEST"] = args.manifest
 
+    gcs_utils._is_gcs_disabled = True  # This builder reads only local files.
     builder = BridgeSubset(data_dir=str(tfds_dir))
     builder.download_and_prepare()
+    counts = (raw / args.manifest).with_name("sample_counts.json")
+    if counts.is_file():
+        copyfile(counts, tfds_dir / counts.name)
     print(builder.info)
     print(f"数据集已生成: {builder.data_dir}")
 

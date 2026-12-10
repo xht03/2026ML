@@ -1,7 +1,7 @@
 """把下载的 BridgeData 子集写成 TFDS/RLDS 数据集。
 
 字段与 Octo 的 bridge_dataset 对齐：
-  observation.image_0  (256,256,3) uint8
+  observation.image_0  RGB uint8 (real: 256x256; sim: 224x224)
   observation.state    (8,) float32   [x,y,z,roll,pitch,yaw,pad,gripper]
   action               (7,) float32   [x,y,z,roll,pitch,yaw,gripper]
   language_instruction  string
@@ -49,8 +49,8 @@ def _read_episode(raw: Path, episode_index: int) -> tuple[list[np.ndarray], np.n
 class BridgeSubset(tfds.core.GeneratorBasedBuilder):
     """BridgeData V2 任务相关子集。"""
 
-    VERSION = tfds.core.Version("0.1.0")
-    RELEASE_NOTES = {"0.1.0": "Initial release."}
+    VERSION = tfds.core.Version("0.2.0")
+    RELEASE_NOTES = {"0.1.0": "Initial release.", "0.2.0": "Supports executed sim actions."}
 
     def _info(self) -> tfds.core.DatasetInfo:
         return tfds.core.DatasetInfo(
@@ -66,7 +66,7 @@ class BridgeSubset(tfds.core.GeneratorBasedBuilder):
                             "observation": tfds.features.FeaturesDict(
                                 {
                                     "image_0": tfds.features.Image(
-                                        shape=(256, 256, 3),
+                                        shape=(None, None, 3),
                                         dtype=np.uint8,
                                         encoding_format="jpeg",
                                     ),
@@ -78,6 +78,7 @@ class BridgeSubset(tfds.core.GeneratorBasedBuilder):
                             "action": tfds.features.Tensor(
                                 shape=(7,), dtype=np.float32
                             ),
+                            "already_executed": tfds.features.Scalar(dtype=np.bool_),
                             "reward": tfds.features.Scalar(dtype=np.float32),
                             "discount": tfds.features.Scalar(dtype=np.float32),
                             "is_first": tfds.features.Scalar(dtype=np.bool_),
@@ -99,8 +100,16 @@ class BridgeSubset(tfds.core.GeneratorBasedBuilder):
 
         # 按完整轨迹划分：每 20 条留 1 条做验证集（约 5%）。
         # 该规则与数据内容无关，避免按帧泄漏。
-        train_eps = [ep for ep in selected if ep["episode_index"] % 20 != 0]
-        val_eps = [ep for ep in selected if ep["episode_index"] % 20 == 0]
+        train_eps, val_eps = [], []
+        for ep in selected:
+            default_split = "val" if ep["episode_index"] % 20 == 0 else "train"
+            split = ep.get("split", default_split)
+            if split == "train":
+                train_eps.append(ep)
+            elif split == "val":
+                val_eps.append(ep)
+            else:
+                raise ValueError(f"Unrecognized split {split!r}")
         if not val_eps:
             val_eps = [train_eps.pop()]
 
@@ -114,8 +123,15 @@ class BridgeSubset(tfds.core.GeneratorBasedBuilder):
         raw_path = Path(raw)
         for ep in episodes:
             episode_index = int(ep["episode_index"])
-            frames, actions, states = _read_episode(raw_path, episode_index)
-            n = min(len(frames), len(actions), len(states))
+            executed = "sim_path" in ep
+            if executed:
+                with np.load(ep["sim_path"], allow_pickle=False) as trace:
+                    frames, actions, states = (trace[k] for k in ("images", "actions", "states"))
+            else:
+                frames, actions, states = _read_episode(raw_path, episode_index)
+            if len(frames) != len(actions) or len(actions) != len(states):
+                raise ValueError(f"Image/action/state alignment mismatch in episode {episode_index}")
+            n = len(actions)
             if n < 2:
                 continue
             instruction = ep["tasks"][0] if ep["tasks"] else ""
@@ -128,6 +144,7 @@ class BridgeSubset(tfds.core.GeneratorBasedBuilder):
                             "state": states[t],
                         },
                         "action": actions[t],
+                        "already_executed": executed,
                         "reward": np.float32(0.0),
                         "discount": np.float32(0.0 if t == n - 1 else 1.0),
                         "is_first": t == 0,

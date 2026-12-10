@@ -10,6 +10,54 @@
 
 > 本项目为 B 类（工程实践型），不要求 Final 一定优于 Base；重点是真实、可复现的完整流程与有证据的分析。
 
+## 期末改进实验
+
+本节使用独立结果目录。下文 20% 与 30% 是期中分数。期末实验继续按 B 类执行。
+
+- 训练候选保留 BridgeData V2 中把勺子放在布或毛巾上的轨迹，并以原指令保留少量茄子入锅的辅助轨迹。仿真数据在标准布局基础上偏移目标物体的初始位置。仅保留环境判定成功且至少抓住目标一次的示范。
+- 真机动作沿用 OpenVLA 的已到达末端状态重标定。仿真保存实际传给控制器的动作，轴角转换回欧拉角，夹爪还原为 0 闭合、1 张开。仿真训练图像使用与学生评测一致的 224×224 预缩放和高斯模糊。
+- 新训练使用 OpenVLA 预训练 `bridge_orig` 的动作区间，Base 和新 adapter 推理均保留该区间。整条轨迹分割训练集和验证集。开发数据沿用已公开的初始状态。正式评测前另存独立的初始状态清单。
+- 逐回合 CSV 同时记录是否曾移动错误物体、是否曾抓住目标、是否连续抓住至少五步及是否曾达到目标区域。成功率采用环境最后一步的原生判定。
+
+安装第 4 节所列依赖。首次搭建时，将项目补丁应用到指定版本的 OpenVLA，再加载环境配置。
+
+```bash
+git -C third_party/openvla apply "$PWD/patches/openvla-bridge.patch"
+source scripts/env.sh
+```
+
+### 构建数据
+
+使用 `scripts/collect_sim_demos.py` 记录采集设置和逐回合结果。Octo-Small 采集采用 SimplerEnv 指定的 Octo 源码版本 `653c54acde686fde619855f2eac0dd6edad7116b` 及 `rail-berkeley/octo-small` 的模型版本 `03d88976c54a58e10480d2043a8c762b35bc2611`。本实验使用 CPU 版 JAX 0.4.28、Flax 0.8.1 和 Orbax 0.5.9，另对 Octo 源码应用 `patches/octo-jax-typing.patch`。将源码、隔离的 Python 依赖和已下载的 checkpoint 目录分别设置到 `PYTHONPATH` 和 `--checkpoint`。
+
+```bash
+JAX_PLATFORM_NAME=cpu PYTHONPATH="$PWD/third_party/octo_deps:$PWD/third_party/octo:$PYTHONPATH" \
+  venv_openvla/bin/python scripts/collect_sim_demos.py \
+  --teacher octo-small --checkpoint third_party/octo_weights \
+  --checkpoint-version 03d88976c54a58e10480d2043a8c762b35bc2611 \
+  --output data/sim-octo --episodes-per-task 20
+
+venv_openvla/bin/python scripts/select_final_data.py --output data/final-mixed \
+  --sim-dir data/sim-octo --aux-count 60
+venv_openvla/bin/python scripts/build_rlds.py \
+  --manifest "$PWD/data/final-mixed/manifest.json" --tfds-dir data/final-mixed/tfds
+```
+
+### 训练候选和开发评测
+
+```bash
+WANDB_MODE=disabled venv_openvla/bin/torchrun --standalone --nnodes 1 --nproc-per-node 1 \
+  scripts/train_openvla.py --vla_path downloads/openvla-7b \
+  --data_root_dir data/final-mixed/tfds --dataset_name bridge_subset \
+  --run_root_dir checkpoints/final/runs --adapter_tmp_dir checkpoints/final/adapters \
+  --batch_size 1 --grad_accumulation_steps 4 --gradient_checkpointing True \
+  --max_steps 1500 --save_steps 500 --save_latest_checkpoint_only False \
+  --learning_rate 0.0002 --lora_rank 32 --seed 20261210 --image_aug False \
+  --shuffle_buffer_size 100 --use_base_action_bins True --run_id_note final-mixed-v1
+```
+
+对候选权重使用相同的 `--split dev`、`--blur-sigma 1.5`，以两任务平均成功率选择权重。开发成功率相同则选择训练步数较少的权重。期末正式评测使用 `--config configs/final_states.json --split formal`，写入新的输出目录。新 adapter 用 `--adapter-path` 加载，反归一化沿用 Base 自带的 `bridge_orig`。历史权重仍用其自带的子集统计量。
+
 ## 项目成员与分工
 
 | 成员 | 学号 | 分工 |
@@ -187,7 +235,10 @@ venv_openvla/bin/python scripts/evaluate_openvla.py \
   --model-label base \
   --checkpoint downloads/openvla-7b \
   --split formal \
-  --blur-sigma 1.5
+  --blur-sigma 1.5 \
+  --episodes-csv results/dev/reproduce/episodes.csv \
+  --summary-csv results/dev/reproduce/results.csv \
+  --video-dir results/dev/reproduce/videos
 ```
 
 Final：
@@ -203,8 +254,9 @@ venv_openvla/bin/python scripts/evaluate_openvla.py \
   --norm-stats "$RUN/dataset_statistics.json" \
   --split formal \
   --blur-sigma 1.5 \
-  --episodes-csv results/episodes.csv \
-  --summary-csv results/results.csv
+  --episodes-csv results/dev/reproduce/episodes.csv \
+  --summary-csv results/dev/reproduce/results.csv \
+  --video-dir results/dev/reproduce/videos
 ```
 
 ### 6.3 加载 Final adapter
