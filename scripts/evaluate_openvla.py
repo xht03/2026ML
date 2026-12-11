@@ -102,9 +102,12 @@ def episode_environment(task_cfg, episode_cfg, *, obs_mode="rgbd"):
 
 
 STAGE_KEYS = ("moved_wrong_obj", "is_src_obj_grasped", "consecutive_grasp", "src_on_target")
+TIMING_KEYS = ("first_close", "first_grasp", "first_stable_grasp",
+               "max_source_lift_m", "min_source_target_xy_m")
 
 
-def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record=False):
+def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record=False, diagnostics=False):
+    track_timing = record or diagnostics
     stages = dict.fromkeys(STAGE_KEYS, False)
     images, actions, states = [], [], []
     with episode_environment(task_cfg, episode_cfg) as (env, obs):
@@ -114,10 +117,10 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record
         policy.reset(instruction)
         scene = env.unwrapped
         shifted = any(key in episode_cfg for key in OFFSET_FIELDS)
-        if record or shifted:
+        if track_timing or shifted:
             source_init = scene.source_obj_pose.p.copy()
             target_init = scene.target_obj_pose.p.copy()
-        if record:
+        if track_timing:
             first_close = first_grasp = first_stable_grasp = None
             max_lift = 0.0
             min_target_distance = float(np.linalg.norm(source_init[:2] - target_init[:2]))
@@ -151,7 +154,7 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record
             for key in stages:
                 stages[key] |= bool(info.get(key, False))
             steps += 1
-            if record:
+            if track_timing:
                 if first_close is None and control[-1] < 0:
                     first_close = steps
                 if first_grasp is None and info.get("is_src_obj_grasped"):
@@ -179,12 +182,14 @@ def run_episode(policy, task_cfg, episode_cfg, video_dir: Path | None, *, record
 
     result = dict(success=success, steps=steps, instruction=instruction,
                   video=video_path, video_error=video_error, **stages)
-    if record or shifted:
+    if track_timing or shifted:
         result.update(source_init_xyz=source_init.tolist(), target_init_xyz=target_init.tolist())
+    if track_timing:
+        result.update(first_close=first_close, first_grasp=first_grasp,
+                      first_stable_grasp=first_stable_grasp, max_source_lift_m=max_lift,
+                      min_source_target_xy_m=min_target_distance)
     if record:
-        result.update(trajectory=(images, actions, states), first_close=first_close,
-                      first_grasp=first_grasp, first_stable_grasp=first_stable_grasp,
-                      max_source_lift_m=max_lift, min_source_target_xy_m=min_target_distance)
+        result["trajectory"] = images, actions, states
     return result
 
 
@@ -212,6 +217,7 @@ def main() -> int:
     parser.add_argument("--video-dir", default="results/dev/videos")
     parser.add_argument("--max-episodes", type=int, default=None)
     parser.add_argument("--no-video", action="store_true")
+    parser.add_argument("--stage-timing", action="store_true", help="Log first close, grasp, and stable grasp")
     parser.add_argument("--device", default="cuda:0")
     args = parser.parse_args()
 
@@ -230,9 +236,11 @@ def main() -> int:
         "model", "task", "episode", "obj_episode_id", "env_seed", "model_seed",
         "success", "steps", "instruction", "error", "video", *STAGE_KEYS, "video_error",
     ]
-    if any(any(key in ep for key in OFFSET_FIELDS)
+    if args.stage_timing or any(any(key in ep for key in OFFSET_FIELDS)
            for task in tasks for ep in cfg["tasks"][task][f"{args.split}_episodes"]):
         fields.extend([*OFFSET_FIELDS, "source_init_xyz", "target_init_xyz"])
+    if args.stage_timing:
+        fields.extend(TIMING_KEYS)
     if not write_header:
         with episodes_csv.open(newline="", encoding="utf-8") as f:
             if next(csv.reader(f)) != fields:
@@ -284,7 +292,7 @@ def main() -> int:
                 error = ""
                 torch.manual_seed(ep["model_seed"])
                 try:
-                    result = run_episode(policy, task_cfg, ep, video_dir)
+                    result = run_episode(policy, task_cfg, ep, video_dir, diagnostics=args.stage_timing)
                 except Exception:
                     error = traceback.format_exc().replace("\n", " | ")
                     print(f"[ERROR] {task_name} ep {ep['episode']}: {error}", flush=True)

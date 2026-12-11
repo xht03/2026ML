@@ -116,7 +116,8 @@ def preclose_handoff(cfg, row):
     return dict(row, handoff=earlier)
 
 
-def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False):
+def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False,
+           require_stable=False):
     trial = row["handoff"]
     images, actions, states = [], [], []
     with episode_environment(cfg, row["state"]) as (env, obs):
@@ -125,6 +126,7 @@ def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False
             raise ValueError("Task instruction changed")
         prompt = teacher_prompt or instruction
         policy.reset(prompt)
+        info = dict(is_src_obj_grasped=False, consecutive_grasp=False)
         for index, control in enumerate(trial["prefix"]):
             if prime_history and index >= trial["step"] - (policy.horizon - 1):
                 previous_image = get_image_from_maniskill2_obs_dict(env, obs)
@@ -139,6 +141,9 @@ def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False
             return dict(success=False, reason="handoff_replay_mismatch",
                         replay_error_m=error, steps=0, trajectory="")
         saw_grasp = bool(info["is_src_obj_grasped"])
+        first_stable = 0 if info["consecutive_grasp"] else None
+        source_before = observed["source"][2]
+        peak_lift = 0.0
         for _ in range(cfg["max_episode_steps"] - trial["step"]):
             image, control = control_for(policy, env, obs, prompt)
             resized = cv2.resize(image, (224, 224), interpolation=cv2.INTER_AREA)
@@ -151,10 +156,13 @@ def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False
             states.append([*pose.p, *quat2euler(pose.q), 0., robot.agent.robot.get_qpos()[-1]])
             obs, _, done, truncated, info = env.step(control)
             saw_grasp |= bool(info["is_src_obj_grasped"])
+            if first_stable is None and info["consecutive_grasp"]:
+                first_stable = len(actions)
+            peak_lift = max(peak_lift, float(env.unwrapped.source_obj_pose.p[2] - source_before))
             if done or truncated:
                 break
         observe_at_end = observe(env)
-    good = bool(info["success"] and saw_grasp)
+    good = bool(info["success"] and saw_grasp and (not require_stable or first_stable is not None))
     if good:
         temporary = clip_path.with_suffix(".tmp")
         with temporary.open("wb") as f:
@@ -164,7 +172,8 @@ def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False
     return dict(success=bool(info["success"]), saw_grasp=saw_grasp, replay_error_m=error,
                 steps=len(actions), trajectory=str(clip_path) if good else "",
                 reason=trial["reason"], final_pose=observe_at_end, teacher_prompt=prompt,
-                primed_history=prime_history)
+                primed_history=prime_history, first_stable_step=first_stable,
+                peak_lift_m=peak_lift)
 
 
 def main():

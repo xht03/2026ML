@@ -113,6 +113,7 @@ class FinetuneConfig:
     seed: int = 0
 
     initial_adapter: Optional[Path] = None
+    eggplant_reference_adapter: Optional[Path] = None
     corrective_data_root_dir: Optional[Path] = None
     eggplant_data_root_dir: Optional[Path] = None
     anchor_kl_weight: float = 1.0
@@ -138,6 +139,8 @@ def finetune(cfg: FinetuneConfig) -> None:
     if anchored and not (cfg.initial_adapter and cfg.corrective_data_root_dir and cfg.eggplant_data_root_dir
                          and cfg.use_lora and cfg.use_base_action_bins and cfg.grad_accumulation_steps == 4):
         raise ValueError("Anchored training needs all three data roots, a LoRA starting point, fixed bins, and 4 microbatches")
+    if cfg.eggplant_reference_adapter is not None and not anchored:
+        raise ValueError("A separate reference adapter requires anchored training")
     if cfg.initial_adapter and not cfg.use_lora:
         raise ValueError("An initial adapter requires LoRA")
     save_at = {int(value) for value in cfg.extra_save_steps.split(",") if value.strip()}
@@ -210,9 +213,10 @@ def finetune(cfg: FinetuneConfig) -> None:
         vla = PeftModel.from_pretrained(vla, str(cfg.initial_adapter), is_trainable=True)
         print(f"Initialized LoRA from {cfg.initial_adapter}", flush=True)
         if anchored:
-            vla.load_adapter(str(cfg.initial_adapter), adapter_name="eggplant_reference", is_trainable=False)
+            reference_adapter = cfg.eggplant_reference_adapter or cfg.initial_adapter
+            vla.load_adapter(str(reference_adapter), adapter_name="eggplant_reference", is_trainable=False)
             vla.set_adapter("default")
-            print("Loaded a frozen copy of the initial LoRA for eggplant behavior distillation", flush=True)
+            print(f"Frozen eggplant reference adapter: {reference_adapter}", flush=True)
         vla.print_trainable_parameters()
     elif cfg.use_lora:
         lora_config = LoraConfig(

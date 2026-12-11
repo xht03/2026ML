@@ -1,0 +1,333 @@
+{
+  "description": "Preselected development for early spoon corrections with frozen V2 eggplant anchoring.",
+  "simpler_env": {
+    "repo": "https://github.com/simpler-env/SimplerEnv",
+    "commit": "eddb5690749a1e34267807c0f7b5eede323918d7",
+    "control_freq": 5,
+    "sim_freq": 500,
+    "obj_variation_mode": "episode",
+    "note": "\u73af\u5883\u672c\u8eab\u4e0d\u66b4\u9732\u663e\u5f0f\u968f\u673a\u79cd\u5b50\uff1b\u521d\u59cb\u6761\u4ef6\u7531 obj_episode_id + robot init \u552f\u4e00\u786e\u5b9a\u3002\u8bc4\u6d4b\u811a\u672c\u53e6\u8bbe env_seed \u7528\u4e8e Python/NumPy \u968f\u673a\u6e90\u5e76\u8bb0\u5f55\u3002"
+  },
+  "tasks": {
+    "widowx_spoon_on_towel": {
+      "env_name": "PutSpoonOnTableClothInScene-v0",
+      "scene_name": "bridge_table_1_v1",
+      "robot": "widowx",
+      "rgb_overlay_path": "ManiSkill2_real2sim/data/real_inpainting/bridge_real_eval_1.png",
+      "robot_init": {
+        "x": 0.147,
+        "y": 0.028,
+        "quat_center": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "max_episode_steps": 60,
+      "instruction": "put the spoon on the towel",
+      "formal_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 0,
+          "env_seed": 2615500,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001418,
+            -0.001791
+          ],
+          "target_xy_offset": [
+            -0.002961,
+            -0.002617
+          ]
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 3,
+          "env_seed": 2615501,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.00257,
+            -0.001002
+          ],
+          "target_xy_offset": [
+            0.001958,
+            -0.002135
+          ]
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 5,
+          "env_seed": 2615502,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002202,
+            -0.002599
+          ],
+          "target_xy_offset": [
+            0.002689,
+            0.001385
+          ]
+        },
+        {
+          "episode": 3,
+          "obj_episode_id": 7,
+          "env_seed": 2615503,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002519,
+            0.002909
+          ],
+          "target_xy_offset": [
+            -0.001792,
+            0.002323
+          ]
+        },
+        {
+          "episode": 4,
+          "obj_episode_id": 9,
+          "env_seed": 2615504,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002126,
+            -0.002923
+          ],
+          "target_xy_offset": [
+            0.002854,
+            -0.001988
+          ]
+        },
+        {
+          "episode": 5,
+          "obj_episode_id": 12,
+          "env_seed": 2615505,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002617,
+            -0.002284
+          ],
+          "target_xy_offset": [
+            -0.001808,
+            0.002278
+          ]
+        },
+        {
+          "episode": 6,
+          "obj_episode_id": 14,
+          "env_seed": 2615506,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002565,
+            -0.001761
+          ],
+          "target_xy_offset": [
+            0.001442,
+            0.002515
+          ]
+        },
+        {
+          "episode": 7,
+          "obj_episode_id": 18,
+          "env_seed": 2615507,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.00207,
+            0.001635
+          ],
+          "target_xy_offset": [
+            -0.001781,
+            -0.002095
+          ]
+        },
+        {
+          "episode": 8,
+          "obj_episode_id": 20,
+          "env_seed": 2615508,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002687,
+            0.002794
+          ],
+          "target_xy_offset": [
+            -0.002836,
+            0.002321
+          ]
+        },
+        {
+          "episode": 9,
+          "obj_episode_id": 23,
+          "env_seed": 2615509,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001072,
+            0.00273
+          ],
+          "target_xy_offset": [
+            0.002382,
+            0.002081
+          ]
+        }
+      ],
+      "dev_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 10,
+          "env_seed": 10,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 11,
+          "env_seed": 11,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 12,
+          "env_seed": 12,
+          "model_seed": 0
+        }
+      ]
+    },
+    "widowx_put_eggplant_in_basket": {
+      "env_name": "PutEggplantInBasketScene-v0",
+      "scene_name": "bridge_table_1_v2",
+      "robot": "widowx_sink_camera_setup",
+      "rgb_overlay_path": "ManiSkill2_real2sim/data/real_inpainting/bridge_sink.png",
+      "robot_init": {
+        "x": 0.127,
+        "y": 0.06,
+        "quat_center": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "max_episode_steps": 120,
+      "instruction": "put eggplant into yellow basket",
+      "formal_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 0,
+          "env_seed": 2615600,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001252,
+            -0.002133
+          ]
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 3,
+          "env_seed": 2615601,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.00208,
+            0.001638
+          ]
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 5,
+          "env_seed": 2615602,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001943,
+            -0.002497
+          ]
+        },
+        {
+          "episode": 3,
+          "obj_episode_id": 7,
+          "env_seed": 2615603,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001691,
+            -0.002184
+          ]
+        },
+        {
+          "episode": 4,
+          "obj_episode_id": 9,
+          "env_seed": 2615604,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002629,
+            0.00196
+          ]
+        },
+        {
+          "episode": 5,
+          "obj_episode_id": 12,
+          "env_seed": 2615605,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002541,
+            0.002249
+          ]
+        },
+        {
+          "episode": 6,
+          "obj_episode_id": 14,
+          "env_seed": 2615606,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001234,
+            0.001454
+          ]
+        },
+        {
+          "episode": 7,
+          "obj_episode_id": 18,
+          "env_seed": 2615607,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001499,
+            -0.002622
+          ]
+        },
+        {
+          "episode": 8,
+          "obj_episode_id": 20,
+          "env_seed": 2615608,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002974,
+            0.001164
+          ]
+        },
+        {
+          "episode": 9,
+          "obj_episode_id": 23,
+          "env_seed": 2615609,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002673,
+            0.001877
+          ]
+        }
+      ],
+      "dev_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 10,
+          "env_seed": 10,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 11,
+          "env_seed": 11,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 12,
+          "env_seed": 12,
+          "model_seed": 0
+        }
+      ]
+    }
+  }
+}
