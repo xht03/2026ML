@@ -35,7 +35,7 @@ import torch
 import torch.distributed as dist
 import tqdm
 from accelerate import PartialState
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.optim import AdamW
 from torch.utils.data import DataLoader
@@ -112,6 +112,13 @@ class FinetuneConfig:
     gradient_checkpointing: bool = False
     seed: int = 0
 
+    initial_adapter: Optional[Path] = None
+    corrective_data_root_dir: Optional[Path] = None
+    eggplant_data_root_dir: Optional[Path] = None
+    anchor_kl_weight: float = 1.0
+    anchor_label_weight: float = 0.2
+    extra_save_steps: str = ""
+
     # Tracking Parameters
     wandb_project: str = "openvla"                                  # Name of W&B project to log to (use default!)
     wandb_entity: str = "stanford-voltron"                          # Name of entity to log under
@@ -126,6 +133,14 @@ def finetune(cfg: FinetuneConfig) -> None:
 
     if min(cfg.max_steps, cfg.save_steps, cfg.batch_size, cfg.grad_accumulation_steps) < 1:
         raise ValueError("Step counts and batch sizes must be positive")
+
+    anchored = cfg.corrective_data_root_dir is not None or cfg.eggplant_data_root_dir is not None
+    if anchored and not (cfg.initial_adapter and cfg.corrective_data_root_dir and cfg.eggplant_data_root_dir
+                         and cfg.use_lora and cfg.use_base_action_bins and cfg.grad_accumulation_steps == 4):
+        raise ValueError("Anchored training needs all three data roots, a LoRA starting point, fixed bins, and 4 microbatches")
+    if cfg.initial_adapter and not cfg.use_lora:
+        raise ValueError("An initial adapter requires LoRA")
+    save_at = {int(value) for value in cfg.extra_save_steps.split(",") if value.strip()}
 
     # [Validate] Ensure GPU Available & Set Device / Distributed Context
     assert torch.cuda.is_available(), "Fine-tuning assumes at least one GPU is available!"
@@ -191,7 +206,15 @@ def finetune(cfg: FinetuneConfig) -> None:
         vla.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     # [LoRA] Wrap Model w/ PEFT `LoraConfig` =>> by default we set `target_modules=all-linear`
-    if cfg.use_lora:
+    if cfg.initial_adapter:
+        vla = PeftModel.from_pretrained(vla, str(cfg.initial_adapter), is_trainable=True)
+        print(f"Initialized LoRA from {cfg.initial_adapter}", flush=True)
+        if anchored:
+            vla.load_adapter(str(cfg.initial_adapter), adapter_name="eggplant_reference", is_trainable=False)
+            vla.set_adapter("default")
+            print("Loaded a frozen copy of the initial LoRA for eggplant behavior distillation", flush=True)
+        vla.print_trainable_parameters()
+    elif cfg.use_lora:
         lora_config = LoraConfig(
             r=cfg.lora_rank,
             lora_alpha=min(cfg.lora_rank, 16),
@@ -236,31 +259,36 @@ def finetune(cfg: FinetuneConfig) -> None:
         image_transform=processor.image_processor.apply_transform,
         prompt_builder_fn=PurePromptBuilder if "v01" not in cfg.vla_path else VicunaV15ChatPromptBuilder,
     )
-    vla_dataset = FixedActionBinsDataset(
-        cfg.data_root_dir,
-        cfg.dataset_name,
-        batch_transform,
-        resize_resolution=tuple(vla.config.image_sizes),
-        shuffle_buffer_size=cfg.shuffle_buffer_size,
-        image_aug=cfg.image_aug,
-        base_config=Path(cfg.vla_path) / "config.json" if cfg.use_base_action_bins else None,
-    )
-
-    # [Important] Save Dataset Statistics =>> used to de-normalize actions for inference!
-    if distributed_state.is_main_process:
-        save_dataset_statistics(vla_dataset.dataset_statistics, run_dir)
-
-    # Create Collator and DataLoader
+    # Create Collator and DataLoaders
     collator = PaddedCollatorForActionPrediction(
         processor.tokenizer.model_max_length, processor.tokenizer.pad_token_id, padding_side="right"
     )
-    dataloader = DataLoader(
-        vla_dataset,
-        batch_size=cfg.batch_size,
-        sampler=None,
-        collate_fn=collator,
-        num_workers=0,  # Important =>> Set to 0 if using RLDS; TFDS rolls its own parallelism!
-    )
+    roots = [cfg.data_root_dir]
+    if anchored:
+        roots.extend([cfg.corrective_data_root_dir, cfg.eggplant_data_root_dir])
+    loaders = []
+    for index, root in enumerate(roots):
+        dataset = FixedActionBinsDataset(
+            root, cfg.dataset_name, batch_transform,
+            resize_resolution=tuple(vla.config.image_sizes),
+            shuffle_buffer_size=cfg.shuffle_buffer_size,
+            image_aug=cfg.image_aug,
+            base_config=Path(cfg.vla_path) / "config.json" if cfg.use_base_action_bins else None,
+        )
+        if index == 0:
+            vla_dataset = dataset
+        loaders.append(DataLoader(dataset, batch_size=cfg.batch_size, collate_fn=collator, num_workers=0))
+
+    # Save the same action bins shared by all streams.
+    if distributed_state.is_main_process:
+        save_dataset_statistics(vla_dataset.dataset_statistics, run_dir)
+
+    def anchored_batches():
+        streams = [iter(loader) for loader in loaders]
+        while True:
+            # Two spoon updates and two eggplant updates per optimizer step.
+            for index in (0, 1, 2, 2):
+                yield index == 2, next(streams[index])
 
     # Initialize Logging =>> W&B
     if distributed_state.is_main_process:
@@ -276,15 +304,37 @@ def finetune(cfg: FinetuneConfig) -> None:
         model.train()
         optimizer.zero_grad()
         completed_steps = 0
-        for batch_idx, batch in enumerate(dataloader):
+        patch_count = vla.vision_backbone.featurizer.patch_embed.num_patches
+        batches = anchored_batches() if anchored else ((False, batch) for batch in loaders[0])
+        per_step_kl = []
+        for batch_idx, (is_eggplant, batch) in enumerate(batches):
+            inputs = dict(
+                input_ids=batch["input_ids"].to(device_id),
+                attention_mask=batch["attention_mask"].to(device_id),
+                pixel_values=batch["pixel_values"].to(torch.bfloat16).to(device_id),
+            )
+            labels = batch["labels"].to(device_id)
+            action_mask = labels[:, 1:] > action_tokenizer.action_token_begin_idx
+            if is_eggplant:
+                # The frozen adapter sees identical observations and action prefixes.
+                vla.set_adapter("eggplant_reference")
+                model.eval()
+                with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+                    reference_output = vla(**inputs, use_cache=False)
+                    reference = reference_output.logits[:, patch_count:-1][action_mask].float().softmax(-1)
+                del reference_output
+                vla.set_adapter("default")
+                model.train()
+
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                output: CausalLMOutputWithPast = model(
-                    input_ids=batch["input_ids"].to(device_id),
-                    attention_mask=batch["attention_mask"].to(device_id),
-                    pixel_values=batch["pixel_values"].to(torch.bfloat16).to(device_id),
-                    labels=batch["labels"],
-                )
+                output: CausalLMOutputWithPast = model(**inputs, labels=labels)
                 loss = output.loss
+                if is_eggplant:
+                    prediction = output.logits[:, patch_count:-1][action_mask].float().log_softmax(-1)
+                    kl = torch.nn.functional.kl_div(prediction, reference, reduction="batchmean")
+                    loss = cfg.anchor_label_weight * loss + cfg.anchor_kl_weight * kl
+                    per_step_kl.append(kl.detach().item())
+                    del reference, prediction
 
             # Normalize loss to account for gradient accumulation
             normalized_loss = loss / cfg.grad_accumulation_steps
@@ -293,7 +343,7 @@ def finetune(cfg: FinetuneConfig) -> None:
             normalized_loss.backward()
 
             # Compute Accuracy and L1 Loss for Logging
-            action_logits = output.logits[:, vla.vision_backbone.featurizer.patch_embed.num_patches : -1]
+            action_logits = output.logits[:, patch_count:-1]
             action_preds = action_logits.argmax(dim=2)
             action_gt = batch["labels"][:, 1:].to(action_preds.device)
             mask = action_gt > action_tokenizer.action_token_begin_idx
@@ -331,9 +381,10 @@ def finetune(cfg: FinetuneConfig) -> None:
             progress.update()
 
             if distributed_state.is_main_process and (completed_steps == 1 or completed_steps % 10 == 0):
+                kl_note = f" eggplant_kl {sum(per_step_kl) / len(per_step_kl):.5f}" if per_step_kl else ""
                 print(
                     f"[train] step {completed_steps} loss {smoothened_loss:.5f} "
-                    f"action_acc {smoothened_action_accuracy:.4f} l1 {smoothened_l1_loss:.4f}",
+                    f"action_acc {smoothened_action_accuracy:.4f} l1 {smoothened_l1_loss:.4f}{kl_note}",
                     flush=True,
                 )
                 wandb.log(
@@ -345,12 +396,18 @@ def finetune(cfg: FinetuneConfig) -> None:
                     step=completed_steps,
                 )
 
-            if completed_steps % cfg.save_steps == 0 and completed_steps < cfg.max_steps:
+            per_step_kl.clear()
+
+            should_save = completed_steps % cfg.save_steps == 0 or completed_steps in save_at
+            if should_save and completed_steps < cfg.max_steps:
                 if distributed_state.is_main_process:
                     save_dir = adapter_dir if cfg.use_lora else run_dir
                     if not cfg.save_latest_checkpoint_only:
                         save_dir = save_dir / f"step-{completed_steps}"
-                    vla.save_pretrained(save_dir)
+                    if anchored:
+                        vla.save_pretrained(save_dir, selected_adapters=["default"])
+                    else:
+                        vla.save_pretrained(save_dir)
                 if distributed:
                     dist.barrier()
 
@@ -363,7 +420,10 @@ def finetune(cfg: FinetuneConfig) -> None:
     # LoRA uses its own adapter directory. A full fine-tune saves its model in the run directory.
     if distributed_state.is_main_process:
         save_dir = adapter_dir if cfg.use_lora else run_dir
-        vla.save_pretrained(save_dir)
+        if anchored:
+            vla.save_pretrained(save_dir, selected_adapters=["default"])
+        else:
+            vla.save_pretrained(save_dir)
         processor.save_pretrained(run_dir)
         save_dataset_statistics(vla_dataset.dataset_statistics, run_dir)
         print(f"Saved final checkpoint at: {save_dir}")

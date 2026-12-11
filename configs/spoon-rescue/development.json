@@ -1,0 +1,333 @@
+{
+  "description": "Preselected development states for OpenVLA corrective imitation and eggplant anchoring.",
+  "simpler_env": {
+    "repo": "https://github.com/simpler-env/SimplerEnv",
+    "commit": "eddb5690749a1e34267807c0f7b5eede323918d7",
+    "control_freq": 5,
+    "sim_freq": 500,
+    "obj_variation_mode": "episode",
+    "note": "\u73af\u5883\u672c\u8eab\u4e0d\u66b4\u9732\u663e\u5f0f\u968f\u673a\u79cd\u5b50\uff1b\u521d\u59cb\u6761\u4ef6\u7531 obj_episode_id + robot init \u552f\u4e00\u786e\u5b9a\u3002\u8bc4\u6d4b\u811a\u672c\u53e6\u8bbe env_seed \u7528\u4e8e Python/NumPy \u968f\u673a\u6e90\u5e76\u8bb0\u5f55\u3002"
+  },
+  "tasks": {
+    "widowx_spoon_on_towel": {
+      "env_name": "PutSpoonOnTableClothInScene-v0",
+      "scene_name": "bridge_table_1_v1",
+      "robot": "widowx",
+      "rgb_overlay_path": "ManiSkill2_real2sim/data/real_inpainting/bridge_real_eval_1.png",
+      "robot_init": {
+        "x": 0.147,
+        "y": 0.028,
+        "quat_center": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "max_episode_steps": 60,
+      "instruction": "put the spoon on the towel",
+      "formal_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 0,
+          "env_seed": 2613500,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001354,
+            0.002054
+          ],
+          "target_xy_offset": [
+            -0.00137,
+            0.001094
+          ]
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 3,
+          "env_seed": 2613501,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001945,
+            0.001596
+          ],
+          "target_xy_offset": [
+            -0.00113,
+            0.001513
+          ]
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 6,
+          "env_seed": 2613502,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002019,
+            0.001628
+          ],
+          "target_xy_offset": [
+            0.001392,
+            0.001797
+          ]
+        },
+        {
+          "episode": 3,
+          "obj_episode_id": 9,
+          "env_seed": 2613503,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.001565,
+            0.001801
+          ],
+          "target_xy_offset": [
+            0.002077,
+            -0.00175
+          ]
+        },
+        {
+          "episode": 4,
+          "obj_episode_id": 13,
+          "env_seed": 2613504,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002218,
+            -0.001002
+          ],
+          "target_xy_offset": [
+            -0.001387,
+            0.001797
+          ]
+        },
+        {
+          "episode": 5,
+          "obj_episode_id": 14,
+          "env_seed": 2613505,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002419,
+            0.002491
+          ],
+          "target_xy_offset": [
+            -0.002288,
+            0.00239
+          ]
+        },
+        {
+          "episode": 6,
+          "obj_episode_id": 17,
+          "env_seed": 2613506,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001662,
+            -0.001214
+          ],
+          "target_xy_offset": [
+            0.001371,
+            -0.001506
+          ]
+        },
+        {
+          "episode": 7,
+          "obj_episode_id": 18,
+          "env_seed": 2613507,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.00225,
+            -0.001996
+          ],
+          "target_xy_offset": [
+            0.00238,
+            -0.001603
+          ]
+        },
+        {
+          "episode": 8,
+          "obj_episode_id": 21,
+          "env_seed": 2613508,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001272,
+            -0.002151
+          ],
+          "target_xy_offset": [
+            -0.002382,
+            -0.001505
+          ]
+        },
+        {
+          "episode": 9,
+          "obj_episode_id": 22,
+          "env_seed": 2613509,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002097,
+            0.001052
+          ],
+          "target_xy_offset": [
+            0.001879,
+            -0.001646
+          ]
+        }
+      ],
+      "dev_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 10,
+          "env_seed": 10,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 11,
+          "env_seed": 11,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 12,
+          "env_seed": 12,
+          "model_seed": 0
+        }
+      ]
+    },
+    "widowx_put_eggplant_in_basket": {
+      "env_name": "PutEggplantInBasketScene-v0",
+      "scene_name": "bridge_table_1_v2",
+      "robot": "widowx_sink_camera_setup",
+      "rgb_overlay_path": "ManiSkill2_real2sim/data/real_inpainting/bridge_sink.png",
+      "robot_init": {
+        "x": 0.127,
+        "y": 0.06,
+        "quat_center": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "max_episode_steps": 120,
+      "instruction": "put eggplant into yellow basket",
+      "formal_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 0,
+          "env_seed": 2613600,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.002146,
+            0.001145
+          ]
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 4,
+          "env_seed": 2613601,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.00186,
+            0.002187
+          ]
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 8,
+          "env_seed": 2613602,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001894,
+            0.002022
+          ]
+        },
+        {
+          "episode": 3,
+          "obj_episode_id": 9,
+          "env_seed": 2613603,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001579,
+            -0.002283
+          ]
+        },
+        {
+          "episode": 4,
+          "obj_episode_id": 12,
+          "env_seed": 2613604,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.00205,
+            0.002079
+          ]
+        },
+        {
+          "episode": 5,
+          "obj_episode_id": 16,
+          "env_seed": 2613605,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002081,
+            0.002201
+          ]
+        },
+        {
+          "episode": 6,
+          "obj_episode_id": 18,
+          "env_seed": 2613606,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001994,
+            -0.001184
+          ]
+        },
+        {
+          "episode": 7,
+          "obj_episode_id": 19,
+          "env_seed": 2613607,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.00134,
+            -0.001115
+          ]
+        },
+        {
+          "episode": 8,
+          "obj_episode_id": 21,
+          "env_seed": 2613608,
+          "model_seed": 0,
+          "source_xy_offset": [
+            -0.002457,
+            -0.002223
+          ]
+        },
+        {
+          "episode": 9,
+          "obj_episode_id": 23,
+          "env_seed": 2613609,
+          "model_seed": 0,
+          "source_xy_offset": [
+            0.001033,
+            -0.002021
+          ]
+        }
+      ],
+      "dev_episodes": [
+        {
+          "episode": 0,
+          "obj_episode_id": 10,
+          "env_seed": 10,
+          "model_seed": 0
+        },
+        {
+          "episode": 1,
+          "obj_episode_id": 11,
+          "env_seed": 11,
+          "model_seed": 0
+        },
+        {
+          "episode": 2,
+          "obj_episode_id": 12,
+          "env_seed": 12,
+          "model_seed": 0
+        }
+      ]
+    }
+  }
+}
