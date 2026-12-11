@@ -117,7 +117,7 @@ def preclose_handoff(cfg, row):
 
 
 def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False,
-           require_stable=False):
+           require_stable=False, first_stable_by=None):
     trial = row["handoff"]
     images, actions, states = [], [], []
     with episode_environment(cfg, row["state"]) as (env, obs):
@@ -162,7 +162,8 @@ def rescue(policy, cfg, row, clip_path, teacher_prompt=None, prime_history=False
             if done or truncated:
                 break
         observe_at_end = observe(env)
-    good = bool(info["success"] and saw_grasp and (not require_stable or first_stable is not None))
+    early = first_stable_by is None or (first_stable is not None and trial["step"] + first_stable <= first_stable_by)
+    good = bool(info["success"] and saw_grasp and early and (not require_stable or first_stable is not None))
     if good:
         temporary = clip_path.with_suffix(".tmp")
         with temporary.open("wb") as f:

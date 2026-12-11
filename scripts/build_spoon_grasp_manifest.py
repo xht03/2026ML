@@ -22,12 +22,19 @@ def main():
     p.add_argument("--limit", type=int, required=True)
     p.add_argument("--collection", type=Path, default=Path("data/spoon-grasp-demo"))
     p.add_argument("--output", type=Path, default=Path("data/spoon-grasp"))
+    p.add_argument("--config-dir", type=Path, default=Path("configs/spoon-grasp"))
+    p.add_argument("--example-base", type=int, default=5_000_000)
+    p.add_argument("--reuse-early-demos", type=Path)
     args = p.parse_args()
-    plan_root = Path("configs/spoon-grasp")
+    plan_root = args.config_dir
     plan = json.loads((plan_root / "rollin.json").read_text())[TASK][:args.limit]
     holdout_paths = [plan_root / "development.json", plan_root / "heldout.json",
                      Path("configs/spoon-rescue/development.json"), Path("configs/spoon-rescue/heldout.json"),
                      Path("configs/spoon-carry-holdout.json")]
+    if args.config_dir != Path("configs/spoon-grasp"):
+        holdout_paths.extend(path for path in (plan_root / "diagnostic.json",
+                             Path("configs/spoon-grasp/development.json"),
+                             Path("configs/spoon-grasp/heldout.json")) if path.is_file())
     heldout = {state_key(state) for path in holdout_paths
                for state in json.loads(path.read_text())["tasks"][TASK]["formal_episodes"]}
     student = read_rows(args.collection / "student.jsonl")
@@ -39,6 +46,20 @@ def main():
     assert eggplant == [row for row in original if row["training_group"] in {"sim_t2", "real_t2_aux"}]
     assert len({state_key(state) for state in plan}) == len(plan)
     rows = [row for row in spoon if row["split"] == "val"]
+    reused = 0
+    if args.reuse_early_demos:
+        earlier = args.reuse_early_demos
+        earlier_audit = json.loads((earlier / "dataset_audit.json").read_text())
+        earlier_rows = {row["episode_index"]:row for row in json.loads((earlier/"manifest.json").read_text())
+                        if row["split"] == "train"}
+        for item in earlier_audit["examples"]:
+            if (item["stage"] == "carry" or item["handoff_step"] + item["first_stable_step"] > 30
+                    or item["start_image_sha256"] in signatures):
+                continue
+            episode = 5_000_000 + item["episode"]
+            rows.append(earlier_rows[episode])
+            signatures.add(item["start_image_sha256"])
+            reused += 1
     for state in plan:
         i = state["episode"]
         episode = student[i]
@@ -75,7 +96,7 @@ def main():
         if budget < 2:
             counts["too_short"] += 1
             continue
-        row = dict(episode_index=5_000_000+i, length=budget, tasks=[episode["instruction"]],
+        row = dict(episode_index=args.example_base+i, length=budget, tasks=[episode["instruction"]],
                    training_group="sim_t1_grasp_corrective", split="train", sim_path=str(path))
         if budget < length:
             row["frame_stop"] = budget
@@ -85,8 +106,10 @@ def main():
                             verified_steps=length, training_steps=budget, start_image_sha256=signature))
 
     if not details:
-        raise SystemExit("No verified unique demonstrations")
-    audit = dict(collection=dict(counts), corrected_initial_states=len(details),
+        raise SystemExit("No verified unique demonstrations in this collection")
+    if len({row["episode_index"] for row in rows}) != len(rows):
+        raise ValueError("Training records have overlapping episode IDs")
+    audit = dict(collection=dict(counts), corrected_initial_states=len(details), reused_early_demos=reused,
                  rescued_nominal_layouts=sorted({t["layout"] for t in details}),
                  early_demos=sum(t["stage"]!="carry" for t in details),
                  teacher_counts=dict(Counter(t["teacher"] for t in details)),

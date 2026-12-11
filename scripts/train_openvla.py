@@ -118,6 +118,7 @@ class FinetuneConfig:
     eggplant_data_root_dir: Optional[Path] = None
     anchor_kl_weight: float = 1.0
     anchor_label_weight: float = 0.2
+    corrective_axis_weights: str = ""
     extra_save_steps: str = ""
 
     # Tracking Parameters
@@ -144,6 +145,10 @@ def finetune(cfg: FinetuneConfig) -> None:
     if cfg.initial_adapter and not cfg.use_lora:
         raise ValueError("An initial adapter requires LoRA")
     save_at = {int(value) for value in cfg.extra_save_steps.split(",") if value.strip()}
+    axis_weights = tuple(map(float, cfg.corrective_axis_weights.split(","))) if cfg.corrective_axis_weights else ()
+    if axis_weights and (not anchored or len(axis_weights) != 7
+                         or any(not np.isfinite(value) or value <= 0 for value in axis_weights)):
+        raise ValueError("Corrective axis weights require anchored training and seven positive finite weights")
 
     # [Validate] Ensure GPU Available & Set Device / Distributed Context
     assert torch.cuda.is_available(), "Fine-tuning assumes at least one GPU is available!"
@@ -292,7 +297,7 @@ def finetune(cfg: FinetuneConfig) -> None:
         while True:
             # Two spoon updates and two eggplant updates per optimizer step.
             for index in (0, 1, 2, 2):
-                yield index == 2, next(streams[index])
+                yield index, next(streams[index])
 
     # Initialize Logging =>> W&B
     if distributed_state.is_main_process:
@@ -309,9 +314,11 @@ def finetune(cfg: FinetuneConfig) -> None:
         optimizer.zero_grad()
         completed_steps = 0
         patch_count = vla.vision_backbone.featurizer.patch_embed.num_patches
-        batches = anchored_batches() if anchored else ((False, batch) for batch in loaders[0])
+        batches = anchored_batches() if anchored else ((0, batch) for batch in loaders[0])
+        weights = torch.tensor(axis_weights, device=device_id) if axis_weights else None
         per_step_kl = []
-        for batch_idx, (is_eggplant, batch) in enumerate(batches):
+        for batch_idx, (stream, batch) in enumerate(batches):
+            is_eggplant = stream == 2
             inputs = dict(
                 input_ids=batch["input_ids"].to(device_id),
                 attention_mask=batch["attention_mask"].to(device_id),
@@ -339,6 +346,16 @@ def finetune(cfg: FinetuneConfig) -> None:
                     loss = cfg.anchor_label_weight * loss + cfg.anchor_kl_weight * kl
                     per_step_kl.append(kl.detach().item())
                     del reference, prediction
+                elif stream == 1 and weights is not None:
+                    if not (action_mask.sum(dim=1) == weights.numel()).all().item():
+                        raise ValueError("Expected one token for each of the seven corrective action components")
+                    action_labels = labels[:, 1:][action_mask]
+                    action_output = output.logits[:, patch_count:-1][action_mask]
+                    per_component = torch.nn.functional.cross_entropy(
+                        action_output.float(), action_labels, reduction="none"
+                    ).reshape(-1, weights.numel())
+                    weighted = (per_component * weights).sum(dim=-1).mean() / weights.sum()
+                    loss = 0.25 * loss + 0.75 * weighted
 
             # Normalize loss to account for gradient accumulation
             normalized_loss = loss / cfg.grad_accumulation_steps

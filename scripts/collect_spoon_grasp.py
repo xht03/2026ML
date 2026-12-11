@@ -21,7 +21,7 @@ def read_rows(path):
     return {row["state"]["episode"]: row for row in rows}
 
 
-def rollin(policy, cfg, state):
+def rollin(policy, cfg, state, position_focus=False):
     import torch
 
     torch.manual_seed(state["model_seed"])
@@ -50,6 +50,15 @@ def rollin(policy, cfg, state):
 
     if info["success"]:
         handoff = None
+    elif position_focus:
+        # A teacher takes over before the student's first missed closure. Give it
+        # the full approach when the student is still far from the spoon.
+        last = min(12, len(path) - 1, max(0, first_close - 4) if first_close is not None else 12)
+        distances = [float(np.linalg.norm(np.subtract(pose["tcp"], pose["source"])))
+                     for pose in poses[:last+1]]
+        closest = min(range(len(distances)), key=distances.__getitem__)
+        step = closest if distances[closest] < .07 else 0
+        handoff = branch(step,"align_position")
     elif first_stable is not None and first_stable <= 30:
         handoff = branch(first_stable, "carry")
     elif first_close is not None and first_close <= 24:
@@ -73,12 +82,12 @@ def wait_for_rollin(path, episode):
     raise TimeoutError(f"Timed out waiting for student episode {episode}")
 
 
-def teacher_attempt(policy, seed_policy, cfg, row, output, teacher, branch, seed_offset):
+def teacher_attempt(policy, seed_policy, cfg, row, output, teacher, branch, seed_offset, first_stable_by=None):
     seed_policy(row["state"]["env_seed"] + seed_offset)
     attempt = dict(row, handoff=row[branch])
     trial = row[branch]
     result = rescue(policy, cfg, attempt, output, prime_history=teacher == "octo" and trial["step"] > 0,
-                    require_stable=True)
+                    require_stable=True, first_stable_by=first_stable_by)
     return dict(result, teacher=teacher, branch=branch, branch_step=trial["step"])
 
 
@@ -89,6 +98,7 @@ def main():
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--adapter", type=Path)
     ap.add_argument("--limit", type=int, required=True)
+    ap.add_argument("--position-focus", action="store_true")
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     traces = args.output / "traces"
@@ -112,6 +122,7 @@ def run(args, path, traces):
         norm_stats=None, blur_sigma=1.5, device="cuda:0",
     ))
     completed = read_rows(path)
+    first_stable_by = 34 if args.position_focus else None
     shard = {"bridge":0, "octo-a":1, "octo-b":2}
     with path.open("a", encoding="utf-8", buffering=1) as journal:
         for state in plan:
@@ -119,7 +130,7 @@ def run(args, path, traces):
             if index in completed or (args.role != "student" and index % 3 != shard[args.role]):
                 continue
             if args.role == "student":
-                row = rollin(policy, cfg, state)
+                row = rollin(policy, cfg, state, args.position_focus)
                 journal.write(json.dumps(row) + "\n")
                 print(index, state["obj_episode_id"], row["student_success"], row["first_close"],
                       row["first_stable"], (row["handoff"] or {}).get("reason"),
@@ -133,15 +144,15 @@ def run(args, path, traces):
             if not student["student_success"]:
                 clip = traces / f"spoon-{index:03d}.npz"
                 if is_octo:
-                    result = teacher_attempt(policy, seed_policy, cfg, student, clip, "octo", "handoff", 0)
+                    result = teacher_attempt(policy, seed_policy, cfg, student, clip, "octo", "handoff", 0, first_stable_by)
                 else:
                     with policy.vla.disable_adapter():
-                        result = teacher_attempt(policy, seed_policy, cfg, student, clip, "base", "handoff", 0)
+                        result = teacher_attempt(policy, seed_policy, cfg, student, clip, "base", "handoff", 0, first_stable_by)
                 record["attempts"].append(result)
                 if not result["trajectory"]:
                     teacher = "octo" if is_octo else "v3"
                     record["attempts"].append(
-                        teacher_attempt(policy, seed_policy, cfg, student, clip, teacher, "reset", 709))
+                        teacher_attempt(policy, seed_policy, cfg, student, clip, teacher, "reset", 709, first_stable_by))
             journal.write(json.dumps(record) + "\n")
             print(index, state["obj_episode_id"], student["student_success"],
                   [(a["teacher"], a["branch"], a["success"], a.get("first_stable_step"))
