@@ -1,0 +1,25 @@
+{
+  "lift_episodes_each": 12,
+  "eggplant_episodes_each": 10,
+  "scores": {
+    "current": {
+      "lift": 5,
+      "eggplant": 8,
+      "valid_lift_start": 12
+    },
+    "step100": {
+      "lift": 11,
+      "eggplant": 7,
+      "valid_lift_start": 12
+    },
+    "step200": {
+      "lift": 10,
+      "eggplant": 6,
+      "valid_lift_start": 12
+    }
+  },
+  "eligible": [
+    "step100"
+  ],
+  "selected": "step100"
+}

@@ -1,0 +1,30 @@
+Verified heldout/base: 20 complete episodes
+Verified heldout/final: 20 complete episodes
+{
+  "tasks": {
+    "widowx_spoon_on_towel": {
+      "episodes_each": 10,
+      "base": 2,
+      "final": 2,
+      "percentage_points": 0,
+      "only_final": 2,
+      "only_base": 2
+    },
+    "widowx_put_eggplant_in_basket": {
+      "episodes_each": 10,
+      "base": 2,
+      "final": 8,
+      "percentage_points": 60,
+      "only_final": 6,
+      "only_base": 0
+    }
+  },
+  "b_simpler_score": {
+    "base": 20.0,
+    "final": 50.0,
+    "percentage_points": 30.0
+  },
+  "checkpoint": "checkpoints/spoon-transport/adapters/openvla-7b+bridge_subset+b4+lr-5e-05+lora-r32+dropout-0.0--spoon-transport-v8/step-100",
+  "episodes_total": 40,
+  "evaluation": "Unmodified OpenVLA-7B vs OpenVLA-7B plus V8 step-100 LoRA. Both models generate all actions."
+}

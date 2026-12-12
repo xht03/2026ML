@@ -1,0 +1,164 @@
+{
+  "collection": {
+    "ready_spoon_grip_and_lift": 32,
+    "current_policy_failure": 17,
+    "current_policy_success": 15
+  },
+  "accepted_trajectories": 13,
+  "teacher_counts": {
+    "openvla-base": 5,
+    "octo-guided": 2,
+    "base-phase-prompts": 1,
+    "octo": 3,
+    "v5-phase-prompts": 1,
+    "openvla-v5": 1
+  },
+  "new_correction_train": {
+    "trajectories": 13,
+    "transitions": 138
+  },
+  "prior_spoon_corrections_reused": 23,
+  "eggplant": {
+    "train": {
+      "trajectories": 65,
+      "transitions": 1377
+    },
+    "val": {
+      "trajectories": 7,
+      "transitions": 140
+    }
+  },
+  "eggplant_manifest_sha256": "a94bc32525730924188f88b706b951ac1c33069639bc210de91b78f1fbc152b5",
+  "examples": [
+    {
+      "episode": 0,
+      "layout": 21,
+      "teacher": "openvla-base",
+      "steps": 8,
+      "descends_m": 0.02649134397506714,
+      "handoff_height_m": 0.028071701526641846,
+      "first_target_entry_step": 4,
+      "image_sha256": "01522c3985db53bea5d887b3000d8305f0ed58c7a7c9038fe7867ddf979fa24a"
+    },
+    {
+      "episode": 4,
+      "layout": 5,
+      "teacher": "octo-guided",
+      "steps": 13,
+      "descends_m": 0.06654691696166992,
+      "handoff_height_m": 0.0354229211807251,
+      "first_target_entry_step": 7,
+      "image_sha256": "6bcac43550a25224f8af1ccb3ab16ceea21084a5b0d707e9d99b4e642ac15320"
+    },
+    {
+      "episode": 6,
+      "layout": 6,
+      "teacher": "openvla-base",
+      "steps": 8,
+      "descends_m": 0.008993387222290039,
+      "handoff_height_m": 0.031381845474243164,
+      "first_target_entry_step": 5,
+      "image_sha256": "6c145a34215737f108753616e964d40b27df806b3814aa5775c91139c0ab565d"
+    },
+    {
+      "episode": 7,
+      "layout": 7,
+      "teacher": "base-phase-prompts",
+      "steps": 5,
+      "descends_m": 0.02061283588409424,
+      "handoff_height_m": 0.03125482797622681,
+      "first_target_entry_step": 5,
+      "image_sha256": "444c60bfbfa84d773fcd7de3b1544bcd6e3bb4d94817b5c9e0b85c01a3db6554"
+    },
+    {
+      "episode": 8,
+      "layout": 12,
+      "teacher": "octo",
+      "steps": 16,
+      "descends_m": 0.05977952480316162,
+      "handoff_height_m": 0.02976667881011963,
+      "first_target_entry_step": 9,
+      "image_sha256": "b23a9297106cbc587ad8349eec7793157ce44409bc861cd7d699b405a82f5c14"
+    },
+    {
+      "episode": 12,
+      "layout": 11,
+      "teacher": "openvla-base",
+      "steps": 4,
+      "descends_m": 0.009939968585968018,
+      "handoff_height_m": 0.03147178888320923,
+      "first_target_entry_step": 4,
+      "image_sha256": "06325b1dba2a29196b7955b8c67163be04b2d6fd9b60a401876c73a792550e3e"
+    },
+    {
+      "episode": 13,
+      "layout": 16,
+      "teacher": "octo-guided",
+      "steps": 17,
+      "descends_m": 0.0972515344619751,
+      "handoff_height_m": 0.029755234718322754,
+      "first_target_entry_step": 10,
+      "image_sha256": "eb51d57cdc9dbd56aee4f69b078c4055195f9543a42523eedf9b389211f9a975"
+    },
+    {
+      "episode": 15,
+      "layout": 13,
+      "teacher": "openvla-base",
+      "steps": 5,
+      "descends_m": 0.017525672912597656,
+      "handoff_height_m": 0.03201556205749512,
+      "first_target_entry_step": 5,
+      "image_sha256": "4b8cf1d3b6db5f2dd98140cace41144d86e29c86dec7f151408f1bb3e579b9df"
+    },
+    {
+      "episode": 17,
+      "layout": 18,
+      "teacher": "octo",
+      "steps": 14,
+      "descends_m": 0.09113442897796631,
+      "handoff_height_m": 0.03244811296463013,
+      "first_target_entry_step": 8,
+      "image_sha256": "ae67a7165d69ffc0658e674c5bb4450928eee2c460063dbd667d7d5cfaeef967"
+    },
+    {
+      "episode": 18,
+      "layout": 9,
+      "teacher": "openvla-base",
+      "steps": 9,
+      "descends_m": 0.01940220594406128,
+      "handoff_height_m": 0.03126031160354614,
+      "first_target_entry_step": 5,
+      "image_sha256": "fd0eb06f14008764b5ad107883a13fcf083d2a427ba17e47937af922faef8237"
+    },
+    {
+      "episode": 23,
+      "layout": 0,
+      "teacher": "v5-phase-prompts",
+      "steps": 13,
+      "descends_m": 0.011246204376220703,
+      "handoff_height_m": 0.025489509105682373,
+      "first_target_entry_step": 13,
+      "image_sha256": "5aa8d41b771b93492c6595d2cd91e775db89f1e0117ebeae2193b69db9d8ffc0"
+    },
+    {
+      "episode": 24,
+      "layout": 4,
+      "teacher": "openvla-v5",
+      "steps": 11,
+      "descends_m": 0.06949383020401001,
+      "handoff_height_m": 0.032800137996673584,
+      "first_target_entry_step": 6,
+      "image_sha256": "c4c80854f373ff396cfabd58d74f3eed3301288fbeaf2fecfbda94f1838ed010"
+    },
+    {
+      "episode": 29,
+      "layout": 12,
+      "teacher": "octo",
+      "steps": 15,
+      "descends_m": 0.05511009693145752,
+      "handoff_height_m": 0.029689788818359375,
+      "first_target_entry_step": 8,
+      "image_sha256": "b9195bac138ce7c9903fd26a5b0587cc814f44452156d1ce08c1cb29fb915de0"
+    }
+  ]
+}

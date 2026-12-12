@@ -1,0 +1,262 @@
+[
+  {
+    "episode_index": 7000000,
+    "length": 8,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-000.npz"
+  },
+  {
+    "episode_index": 7000004,
+    "length": 13,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-004.npz"
+  },
+  {
+    "episode_index": 7000006,
+    "length": 8,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-006.npz"
+  },
+  {
+    "episode_index": 7000007,
+    "length": 5,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-007.npz"
+  },
+  {
+    "episode_index": 7000008,
+    "length": 16,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-008.npz"
+  },
+  {
+    "episode_index": 7000012,
+    "length": 4,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-012.npz"
+  },
+  {
+    "episode_index": 7000013,
+    "length": 17,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-013.npz"
+  },
+  {
+    "episode_index": 7000015,
+    "length": 5,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-015.npz"
+  },
+  {
+    "episode_index": 7000017,
+    "length": 14,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-017.npz"
+  },
+  {
+    "episode_index": 7000018,
+    "length": 9,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-018.npz"
+  },
+  {
+    "episode_index": 7000023,
+    "length": 13,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-023.npz"
+  },
+  {
+    "episode_index": 7000024,
+    "length": 11,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-024.npz"
+  },
+  {
+    "episode_index": 7000029,
+    "length": 15,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "training_group": "sim_t1_transport_correction",
+    "split": "train",
+    "sim_path": "data/spoon-transport-demo/traces/spoon-029.npz"
+  },
+  {
+    "episode_index": 13914,
+    "length": 25,
+    "tasks": [
+      "place blue spoon on the orange cloth"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 17468,
+    "length": 39,
+    "tasks": [
+      "Place the spoon on the purple towel."
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 34234,
+    "length": 29,
+    "tasks": [
+      "PLACE THE SPOON ON THE BLUE CLOTH"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 32412,
+    "length": 44,
+    "tasks": [
+      "Place the blue spoon on top of the orange towel"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 33220,
+    "length": 25,
+    "tasks": [
+      "put the ladle spoon on top of the yellow cloth"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 41262,
+    "length": 46,
+    "tasks": [
+      "Put the spoon on the cloth."
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 26099,
+    "length": 26,
+    "tasks": [
+      "place the blue spoon on the blue cloth"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 49695,
+    "length": 45,
+    "tasks": [
+      "Place the red spoon on the orange towel."
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 43579,
+    "length": 34,
+    "tasks": [
+      "Put the blue spoon on the orange cloth"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 35686,
+    "length": 35,
+    "tasks": [
+      "put the blue spoon on top of the orange cloth"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 5506,
+    "length": 35,
+    "tasks": [
+      "PICK UP THE SPOON AND PUT ON THE YELLOW TOWEL"
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 39795,
+    "length": 46,
+    "tasks": [
+      "Place the red spoon on the green cloth."
+    ],
+    "category": "spoon_towel",
+    "split": "val",
+    "training_group": "real_t1"
+  },
+  {
+    "episode_index": 1000001,
+    "length": 31,
+    "tasks": [
+      "put the spoon on the towel"
+    ],
+    "sim_path": "data/sim-octo/traces/spoon_on_towel-001.npz",
+    "split": "val",
+    "training_group": "sim_t1"
+  }
+]

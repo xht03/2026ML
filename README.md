@@ -1,5 +1,22 @@
 # 机器学习课程大作业（B 类）：OpenVLA-7B 轻量微调与 SimplerEnv WidowX 闭环评测
 
+## 课程期末提交 · 纯 OpenVLA V8
+
+| B 类正式评测 | OpenVLA-7B Base | OpenVLA-7B + V8 step-100 LoRA | 变化 |
+| --- | ---: | ---: | ---: |
+| T1 放勺到毛巾 | 2/10 | 2/10 | 0 个百分点 |
+| T2 茄子入篮 | 2/10 | 8/10 | +60 个百分点 |
+| **B-SimplerScore** | **20** | **50** | **+30 分** |
+
+Base 和 Final 分别在同一组预先锁定的初态上独立评测，每任务 10 次，两版的每一步动作均由 OpenVLA 预测。成功采用环境最后一步的原生判定。
+
+- [期末报告（PDF）](report/FINAL-V8.pdf)
+- [评测配置、复现命令和四段代表视频](results/course-pure-v8-20261212/README.md)
+- [逐回合结果与配对总表](results/course-pure-v8-20261212/paired_report.json)
+- [V8 step-100 权重与加载方法](checkpoint_link.txt)
+
+本节为期末提交入口。后续章节保留了较早的实验与环境配置记录。
+
 本项目完成一条完整的 VLA 工程链路：
 
 1. 使用公开的 **OpenVLA-7B**（在 BridgeData V2 / WidowX 数据上预训练）；
@@ -10,7 +27,7 @@
 
 > 本项目为 B 类（工程实践型），不要求 Final 一定优于 Base；重点是真实、可复现的完整流程与有证据的分析。
 
-## 期末改进实验
+## 早期期末改进实验记录
 
 本节使用独立结果目录。下文 20% 与 30% 是期中分数。期末实验继续按 B 类执行。
 

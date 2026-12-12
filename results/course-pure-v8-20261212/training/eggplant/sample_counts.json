@@ -1,0 +1,10 @@
+{
+  "train": {
+    "trajectories": 65,
+    "transitions": 1377
+  },
+  "val": {
+    "trajectories": 7,
+    "transitions": 140
+  }
+}

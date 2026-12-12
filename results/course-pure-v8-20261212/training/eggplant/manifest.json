@@ -1,0 +1,722 @@
+[
+  {
+    "episode_index": 27037,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "val",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 19142,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "val",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 35560,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "val",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 28451,
+    "length": 16,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "val",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 39336,
+    "length": 19,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "val",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 48671,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "val",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 18333,
+    "length": 18,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 11634,
+    "length": 17,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 13865,
+    "length": 46,
+    "tasks": [
+      "put the eggplant in the pot and move the blue fork to the left side of the stove"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 33925,
+    "length": 17,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 39162,
+    "length": 17,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 9100,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 36739,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 47005,
+    "length": 17,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 27758,
+    "length": 17,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 4320,
+    "length": 15,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 13993,
+    "length": 19,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 13188,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 20357,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 39325,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 15046,
+    "length": 16,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 10831,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 11062,
+    "length": 18,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 44082,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 46216,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 46892,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 5725,
+    "length": 16,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 37622,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 7389,
+    "length": 16,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 51052,
+    "length": 16,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 23642,
+    "length": 14,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 48406,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 7254,
+    "length": 19,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 41933,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 34349,
+    "length": 16,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 18610,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 6476,
+    "length": 20,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 2701,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 47908,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 45549,
+    "length": 16,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 23157,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 26392,
+    "length": 14,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 32573,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 22371,
+    "length": 19,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 13275,
+    "length": 15,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 49586,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 20615,
+    "length": 19,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 17497,
+    "length": 20,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 27492,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 1802,
+    "length": 15,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 11575,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 25142,
+    "length": 19,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 51080,
+    "length": 15,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 7541,
+    "length": 16,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 9912,
+    "length": 21,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 1708,
+    "length": 20,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 23054,
+    "length": 20,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 3384,
+    "length": 15,
+    "tasks": [
+      "put eggplant in pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 43531,
+    "length": 21,
+    "tasks": [
+      "put eggplant into pot or pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 14684,
+    "length": 18,
+    "tasks": [
+      "put eggplant into pan"
+    ],
+    "category": "eggplant",
+    "split": "train",
+    "training_group": "real_t2_aux"
+  },
+  {
+    "episode_index": 1000031,
+    "length": 27,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-011.npz",
+    "split": "val",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000039,
+    "length": 33,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-019.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000025,
+    "length": 37,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-005.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000030,
+    "length": 52,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-010.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000036,
+    "length": 33,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-016.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000029,
+    "length": 33,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-009.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000024,
+    "length": 37,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-004.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000028,
+    "length": 36,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-008.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000022,
+    "length": 29,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-002.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000038,
+    "length": 38,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-018.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000034,
+    "length": 34,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-014.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  },
+  {
+    "episode_index": 1000020,
+    "length": 32,
+    "tasks": [
+      "put eggplant into yellow basket"
+    ],
+    "sim_path": "data/sim-octo/traces/put_eggplant_in_basket-000.npz",
+    "split": "train",
+    "training_group": "sim_t2"
+  }
+]

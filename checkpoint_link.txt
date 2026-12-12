@@ -1,31 +1,16 @@
-Final checkpoint: LoRA adapter
-- Release page: https://github.com/xht03/2026ML/releases/tag/v1.0-lora
-- Direct download (zip, 484,464,039 bytes):
-  https://github.com/xht03/2026ML/releases/download/v1.0-lora/2026ML-openvla-lora.zip
-- SHA256: 0e2c5e803ecdee546f413a8b19ed80c08daceb61bac3807fcb76626955cfc29c
-- Zip contents: adapter_model.safetensors, adapter_config.json,
-  dataset_statistics.json, README.md
-- Local path (server, for reference):
-  checkpoints/openvla_lora/adapters/openvla-7b+bridge_subset+b8+lr-0.0005+lora-r32+dropout-0.0--lora-r32-3000
-- Base model: openvla/openvla-7b (HuggingFace; 15 GB, 3 个 safetensors 分片)
-- Requires: peft==0.11.1, transformers==4.40.1, tokenizers==0.19.1
+课程期末 checkpoint：OpenVLA V8 step-100 LoRA
 
-Loading:
-    from transformers import AutoModelForVision2Seq
-    from peft import PeftModel
+下载（ZIP）：
+https://media.githubusercontent.com/media/xht03/2026ML/course-v8-weights/2026ML-openvla-v8-step100.zip
+SHA-256：7c789216ae38744724c124f30d8679772cdcd193f0158a9f9f1334c6bf8b1557
+ZIP 内容：adapter_config.json、adapter_model.safetensors
 
-    base = AutoModelForVision2Seq.from_pretrained(
-        "openvla/openvla-7b", torch_dtype=torch.bfloat16,
-        low_cpu_mem_usage=True, trust_remote_code=True,
-    ).cuda()
-    model = PeftModel.from_pretrained(base, "path/to/adapter")
+基座模型：https://huggingface.co/openvla/openvla-7b
+将基座下载到 downloads/openvla-7b，将 ZIP 解压到 checkpoints/course-v8-step100。
+基座原始文件与 adapter 文件的校验值见 results/course-pure-v8-20261212。
+运行 scripts/evaluate_openvla.py 时通过 --checkpoint 加载基座，
+通过 --adapter-path 叠加 adapter，保留基座自带的 bridge_orig 动作归一化。
+两版都使用 --blur-sigma 1.5。完整执行命令见 results/course-pure-v8-20261212/README.md。
 
-Normalization:
-    Base 使用预训练 config.json 中的 norm_stats["bridge_orig"]；
-    Final 使用 zip 内的 dataset_statistics.json（{"bridge_subset": {...}}），
-    推理时覆盖 model.base_model.model.norm_stats["bridge_orig"]。
-
-Inference preprocessing:
-    prompt = "In: What action should the robot take to {instruction}?\nOut:"
-    observation: 224x224 RGB, Gaussian blur sigma=1.5
-    action: 7-DoF [x,y,z,roll,pitch,yaw,gripper], gripper 1=open/0=close
+历史期中 adapter 仍可从原 Release 获取：
+https://github.com/xht03/2026ML/releases/tag/v1.0-lora

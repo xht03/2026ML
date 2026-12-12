@@ -1,0 +1,452 @@
+{
+  "widowx_spoon_on_towel": [
+    {
+      "episode": 0,
+      "obj_episode_id": 21,
+      "env_seed": 2619000,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.008735,
+        0.008239
+      ],
+      "target_xy_offset": [
+        -0.00469,
+        -0.007594
+      ]
+    },
+    {
+      "episode": 1,
+      "obj_episode_id": 17,
+      "env_seed": 2619001,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.006656,
+        -0.003764
+      ],
+      "target_xy_offset": [
+        0.006898,
+        -0.005966
+      ]
+    },
+    {
+      "episode": 2,
+      "obj_episode_id": 5,
+      "env_seed": 2619002,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.004872,
+        0.006032
+      ],
+      "target_xy_offset": [
+        0.006902,
+        -0.007919
+      ]
+    },
+    {
+      "episode": 3,
+      "obj_episode_id": 21,
+      "env_seed": 2619003,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.007566,
+        0.005939
+      ],
+      "target_xy_offset": [
+        0.00794,
+        0.003955
+      ]
+    },
+    {
+      "episode": 4,
+      "obj_episode_id": 5,
+      "env_seed": 2619004,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.007962,
+        0.008241
+      ],
+      "target_xy_offset": [
+        -0.007065,
+        0.006764
+      ]
+    },
+    {
+      "episode": 5,
+      "obj_episode_id": 23,
+      "env_seed": 2619005,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.004652,
+        -0.008299
+      ],
+      "target_xy_offset": [
+        -0.005131,
+        -0.005791
+      ]
+    },
+    {
+      "episode": 6,
+      "obj_episode_id": 6,
+      "env_seed": 2619006,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.005187,
+        0.005585
+      ],
+      "target_xy_offset": [
+        0.00467,
+        -0.006304
+      ]
+    },
+    {
+      "episode": 7,
+      "obj_episode_id": 7,
+      "env_seed": 2619007,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.008827,
+        -0.00475
+      ],
+      "target_xy_offset": [
+        -0.008661,
+        -0.005236
+      ]
+    },
+    {
+      "episode": 8,
+      "obj_episode_id": 12,
+      "env_seed": 2619008,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.005183,
+        0.0059
+      ],
+      "target_xy_offset": [
+        -0.005589,
+        0.005629
+      ]
+    },
+    {
+      "episode": 9,
+      "obj_episode_id": 3,
+      "env_seed": 2619009,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.006714,
+        0.005734
+      ],
+      "target_xy_offset": [
+        -0.003766,
+        -0.0088
+      ]
+    },
+    {
+      "episode": 10,
+      "obj_episode_id": 2,
+      "env_seed": 2619010,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.008114,
+        -0.003808
+      ],
+      "target_xy_offset": [
+        -0.004665,
+        0.008428
+      ]
+    },
+    {
+      "episode": 11,
+      "obj_episode_id": 17,
+      "env_seed": 2619011,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.006731,
+        0.004215
+      ],
+      "target_xy_offset": [
+        -0.006003,
+        -0.006236
+      ]
+    },
+    {
+      "episode": 12,
+      "obj_episode_id": 11,
+      "env_seed": 2619012,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.007722,
+        0.004808
+      ],
+      "target_xy_offset": [
+        -0.007095,
+        -0.006949
+      ]
+    },
+    {
+      "episode": 13,
+      "obj_episode_id": 16,
+      "env_seed": 2619013,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.006019,
+        -0.007749
+      ],
+      "target_xy_offset": [
+        -0.008594,
+        0.005465
+      ]
+    },
+    {
+      "episode": 14,
+      "obj_episode_id": 8,
+      "env_seed": 2619014,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.00388,
+        -0.008426
+      ],
+      "target_xy_offset": [
+        -0.008807,
+        -0.004913
+      ]
+    },
+    {
+      "episode": 15,
+      "obj_episode_id": 13,
+      "env_seed": 2619015,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.004566,
+        -0.004346
+      ],
+      "target_xy_offset": [
+        0.003526,
+        -0.007319
+      ]
+    },
+    {
+      "episode": 16,
+      "obj_episode_id": 19,
+      "env_seed": 2619016,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.005697,
+        0.007527
+      ],
+      "target_xy_offset": [
+        -0.008824,
+        -0.007635
+      ]
+    },
+    {
+      "episode": 17,
+      "obj_episode_id": 18,
+      "env_seed": 2619017,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.008473,
+        0.003775
+      ],
+      "target_xy_offset": [
+        -0.008574,
+        0.008313
+      ]
+    },
+    {
+      "episode": 18,
+      "obj_episode_id": 9,
+      "env_seed": 2619018,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.004337,
+        0.005181
+      ],
+      "target_xy_offset": [
+        0.005048,
+        0.005601
+      ]
+    },
+    {
+      "episode": 19,
+      "obj_episode_id": 0,
+      "env_seed": 2619019,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.008873,
+        -0.00515
+      ],
+      "target_xy_offset": [
+        -0.007773,
+        -0.007153
+      ]
+    },
+    {
+      "episode": 20,
+      "obj_episode_id": 9,
+      "env_seed": 2619020,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.004778,
+        0.005781
+      ],
+      "target_xy_offset": [
+        -0.007158,
+        0.007511
+      ]
+    },
+    {
+      "episode": 21,
+      "obj_episode_id": 10,
+      "env_seed": 2619021,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.008165,
+        0.004749
+      ],
+      "target_xy_offset": [
+        0.008184,
+        0.007975
+      ]
+    },
+    {
+      "episode": 22,
+      "obj_episode_id": 1,
+      "env_seed": 2619022,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.007477,
+        -0.005165
+      ],
+      "target_xy_offset": [
+        -0.004927,
+        0.006439
+      ]
+    },
+    {
+      "episode": 23,
+      "obj_episode_id": 0,
+      "env_seed": 2619023,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.004388,
+        -0.006532
+      ],
+      "target_xy_offset": [
+        -0.007271,
+        -0.005236
+      ]
+    },
+    {
+      "episode": 24,
+      "obj_episode_id": 4,
+      "env_seed": 2619024,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.005155,
+        0.004143
+      ],
+      "target_xy_offset": [
+        -0.007299,
+        -0.008441
+      ]
+    },
+    {
+      "episode": 25,
+      "obj_episode_id": 18,
+      "env_seed": 2619025,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.007457,
+        0.008936
+      ],
+      "target_xy_offset": [
+        -0.005731,
+        -0.006038
+      ]
+    },
+    {
+      "episode": 26,
+      "obj_episode_id": 15,
+      "env_seed": 2619026,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.004535,
+        0.006592
+      ],
+      "target_xy_offset": [
+        -0.0043,
+        0.007772
+      ]
+    },
+    {
+      "episode": 27,
+      "obj_episode_id": 20,
+      "env_seed": 2619027,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.007232,
+        -0.005764
+      ],
+      "target_xy_offset": [
+        0.004271,
+        0.006939
+      ]
+    },
+    {
+      "episode": 28,
+      "obj_episode_id": 8,
+      "env_seed": 2619028,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.005144,
+        0.004241
+      ],
+      "target_xy_offset": [
+        -0.008929,
+        0.004287
+      ]
+    },
+    {
+      "episode": 29,
+      "obj_episode_id": 12,
+      "env_seed": 2619029,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.0048,
+        0.006488
+      ],
+      "target_xy_offset": [
+        0.005139,
+        0.005467
+      ]
+    },
+    {
+      "episode": 30,
+      "obj_episode_id": 14,
+      "env_seed": 2619030,
+      "model_seed": 0,
+      "source_xy_offset": [
+        0.004255,
+        -0.004032
+      ],
+      "target_xy_offset": [
+        0.007733,
+        0.006431
+      ]
+    },
+    {
+      "episode": 31,
+      "obj_episode_id": 22,
+      "env_seed": 2619031,
+      "model_seed": 0,
+      "source_xy_offset": [
+        -0.005733,
+        0.004467
+      ],
+      "target_xy_offset": [
+        0.00446,
+        -0.006671
+      ]
+    }
+  ]
+}
