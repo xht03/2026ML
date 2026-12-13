@@ -1,0 +1,66 @@
+{
+  "base_model": "2toINF/X-VLA-WidowX",
+  "base_revision": "8d7ea1aaa948665d44129a3ff488629b955fc0f9",
+  "final_adapter": "checkpoints/xvla_lora/run2/best_val",
+  "final_step": 400,
+  "protocol": {
+    "control_hz": 5,
+    "sim_hz": 500,
+    "action_horizon": 8,
+    "denoising_steps": 10,
+    "gripper_thresholds": {
+      "widowx_spoon_on_towel": 0.7,
+      "widowx_put_eggplant_in_basket": 0.8
+    },
+    "simulator_scene": "unmodified SimplerEnv WidowX Visual Matching (standard widowx_sink_camera_setup)"
+  },
+  "b_simpler_score": {
+    "base": 45.0,
+    "final": 85.0,
+    "delta_pp": 40.0
+  },
+  "paired_tasks": {
+    "widowx_spoon_on_towel": {
+      "n": 10,
+      "base_success": 9,
+      "final_success": 7,
+      "both_success": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        7,
+        9
+      ],
+      "only_final": [],
+      "only_base": [
+        3,
+        8
+      ],
+      "both_failure": [
+        5
+      ]
+    },
+    "widowx_put_eggplant_in_basket": {
+      "n": 10,
+      "base_success": 0,
+      "final_success": 10,
+      "both_success": [],
+      "only_final": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "only_base": [],
+      "both_failure": []
+    }
+  }
+}

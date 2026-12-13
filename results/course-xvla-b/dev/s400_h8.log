@@ -1,0 +1,82 @@
+/home/xht/MLwork-final/venv_openvla/lib/python3.10/site-packages/sapien/core/renderer_config.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2026-12-13 11:23:06.329380: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-13 11:23:06.387961: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-12-13 11:23:06.388003: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-12-13 11:23:06.389180: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-12-13 11:23:06.396248: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI AMX_TILE AMX_INT8 AMX_BF16 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-13 11:23:07.483675: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Florence2ForConditionalGeneration has generative capabilities, as `prepare_inputs_for_generation` is explicitly overwritten. However, it doesn't directly inherit from `GenerationMixin`. From 👉v4.50👈 onwards, `PreTrainedModel` will NOT inherit from `GenerationMixin`, and this model will lose the ability to call `generate` and other related functions.
+  - If you're using `trust_remote_code=True`, you can get rid of this warning by loading the model with an auto class. See https://huggingface.co/docs/transformers/en/model_doc/auto#auto-classes
+  - If you are the owner of the model architecture code, please modify your model class such that it inherits from `GenerationMixin` (after `PreTrainedModel`, otherwise you'll get an exception).
+  - If you are not the owner of the model architecture class, please contact the model code owner to update it.
+*** merged X-VLA LoRA adapter: checkpoints/xvla_lora/run1/best_val ***
+[2026-12-13 11:23:18.336] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:23:18.336] [svulkan2] [warning] Continue without GLFW.
+/home/xht/MLwork-final/venv_openvla/lib/python3.10/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.robot_uid to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.robot_uid` for environment variables or `env.get_wrapper_attr('robot_uid')` that will search the reminding wrappers.[0m
+  logger.warn(
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=00 obj=16 success=True steps=31 lift=0.058m (8.63s)
+[2026-12-13 11:23:27.224] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:23:27.224] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=01 obj=10 success=False steps=60 lift=0.002m (12.41s)
+[2026-12-13 11:23:39.871] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:23:39.871] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=02 obj=09 success=True steps=58 lift=0.047m (12.824s)
+[2026-12-13 11:23:52.909] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:23:52.910] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=03 obj=12 success=True steps=29 lift=0.051m (7.575s)
+[2026-12-13 11:24:00.650] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:24:00.650] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=04 obj=05 success=False steps=60 lift=0.001m (12.543s)
+[2026-12-13 11:24:13.485] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:24:13.485] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=05 obj=22 success=True steps=28 lift=0.040m (7.822s)
+[2026-12-13 11:24:21.552] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:24:21.552] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=06 obj=15 success=True steps=34 lift=0.059m (8.522s)
+[2026-12-13 11:24:30.264] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:24:30.264] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=07 obj=07 success=True steps=57 lift=0.055m (11.825s)
+[2026-12-13 11:24:42.429] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:24:42.429] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=08 obj=14 success=True steps=32 lift=0.061m (7.883s)
+[2026-12-13 11:24:50.493] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:24:50.493] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_spoon_on_towel ep=09 obj=13 success=False steps=60 lift=0.018m (12.408s)
+[2026-12-13 11:25:03.049] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:25:03.049] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=00 obj=18 success=False steps=120 lift=0.003m (21.345s)
+[2026-12-13 11:25:24.641] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:25:24.641] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=01 obj=14 success=False steps=120 lift=0.001m (21.803s)
+[2026-12-13 11:25:46.659] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:25:46.659] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=02 obj=20 success=False steps=120 lift=0.074m (21.409s)
+[2026-12-13 11:26:08.245] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:26:08.245] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=03 obj=11 success=True steps=37 lift=0.086m (9.32s)
+[2026-12-13 11:26:17.733] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:26:17.733] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=04 obj=00 success=True steps=39 lift=0.087m (9.709s)
+[2026-12-13 11:26:27.648] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:26:27.649] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=05 obj=03 success=True steps=37 lift=0.102m (9.388s)
+[2026-12-13 11:26:37.316] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:26:37.316] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=06 obj=06 success=True steps=37 lift=0.093m (8.898s)
+[2026-12-13 11:26:46.370] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:26:46.370] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=07 obj=01 success=False steps=120 lift=0.001m (22.08s)
+[2026-12-13 11:27:08.626] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:27:08.626] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=08 obj=10 success=True steps=102 lift=0.076m (18.81s)
+[2026-12-13 11:27:27.774] [svulkan2] [error] GLFW error: X11: Failed to open display 
+[2026-12-13 11:27:27.774] [svulkan2] [warning] Continue without GLFW.
+[xvla_lora_s400_h8] widowx_put_eggplant_in_basket ep=09 obj=23 success=False steps=120 lift=0.076m (21.947s)
+
+=== [xvla_lora_s400_h8] B-SimplerScore = 60.00 ===
+  widowx_spoon_on_towel: 7/10 (70.0%)
+  widowx_put_eggplant_in_basket: 5/10 (50.0%)
+  B-SimplerScore: 12/20 (60.0%)

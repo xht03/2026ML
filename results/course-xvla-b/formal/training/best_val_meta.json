@@ -1,0 +1,7 @@
+{
+  "step": 400,
+  "position_loss": 0.16974,
+  "rotate6D_loss": 0.01755,
+  "gripper_loss": 0.10986,
+  "total_loss": 0.29715
+}

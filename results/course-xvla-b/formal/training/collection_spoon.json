@@ -1,0 +1,393 @@
+{
+  "task": "widowx_spoon_on_towel",
+  "teacher": {
+    "model": "2toINF/X-VLA-WidowX",
+    "revision": "8d7ea1aaa948665d44129a3ff488629b955fc0f9"
+  },
+  "seed_range": [
+    26200000,
+    26200044
+  ],
+  "isolated_from": [
+    "results/course-pure-v8-20261212/eval_states.json",
+    "results/course-xvla-dev/development_states.json"
+  ],
+  "attempted_episodes": 41,
+  "successful_episodes": 35,
+  "collection_success_rate": 0.8537,
+  "retained_trajectories": 35,
+  "retained_success_trajectories": 35,
+  "retained_failure_trajectories": 0,
+  "discarded_trajectories": 6,
+  "total_transition_steps": 1074,
+  "train_trajectories": [
+    "traj_000",
+    "traj_001",
+    "traj_003",
+    "traj_004",
+    "traj_005",
+    "traj_006",
+    "traj_007",
+    "traj_008",
+    "traj_010",
+    "traj_011",
+    "traj_012",
+    "traj_014",
+    "traj_015",
+    "traj_017",
+    "traj_018",
+    "traj_019",
+    "traj_020",
+    "traj_022",
+    "traj_023",
+    "traj_024",
+    "traj_025",
+    "traj_026",
+    "traj_027",
+    "traj_028",
+    "traj_029",
+    "traj_030",
+    "traj_031",
+    "traj_032",
+    "traj_033",
+    "traj_034"
+  ],
+  "val_trajectories": [
+    "traj_002",
+    "traj_009",
+    "traj_013",
+    "traj_016",
+    "traj_021"
+  ],
+  "elapsed_total_s": 253.4,
+  "attempts": [
+    {
+      "attempt_idx": 0,
+      "obj_episode_id": 0,
+      "env_seed": 26200000,
+      "success": false,
+      "steps": 60,
+      "elapsed_s": 10.36
+    },
+    {
+      "attempt_idx": 1,
+      "obj_episode_id": 1,
+      "env_seed": 26200001,
+      "success": true,
+      "steps": 37,
+      "elapsed_s": 5.69
+    },
+    {
+      "attempt_idx": 2,
+      "obj_episode_id": 2,
+      "env_seed": 26200002,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 4.39
+    },
+    {
+      "attempt_idx": 3,
+      "obj_episode_id": 3,
+      "env_seed": 26200003,
+      "success": true,
+      "steps": 33,
+      "elapsed_s": 5.8
+    },
+    {
+      "attempt_idx": 4,
+      "obj_episode_id": 4,
+      "env_seed": 26200004,
+      "success": false,
+      "steps": 60,
+      "elapsed_s": 8.22
+    },
+    {
+      "attempt_idx": 5,
+      "obj_episode_id": 5,
+      "env_seed": 26200005,
+      "success": true,
+      "steps": 36,
+      "elapsed_s": 5.44
+    },
+    {
+      "attempt_idx": 6,
+      "obj_episode_id": 6,
+      "env_seed": 26200006,
+      "success": true,
+      "steps": 27,
+      "elapsed_s": 4.08
+    },
+    {
+      "attempt_idx": 7,
+      "obj_episode_id": 7,
+      "env_seed": 26200007,
+      "success": true,
+      "steps": 31,
+      "elapsed_s": 5.27
+    },
+    {
+      "attempt_idx": 8,
+      "obj_episode_id": 8,
+      "env_seed": 26200008,
+      "success": true,
+      "steps": 27,
+      "elapsed_s": 3.87
+    },
+    {
+      "attempt_idx": 9,
+      "obj_episode_id": 9,
+      "env_seed": 26200009,
+      "success": true,
+      "steps": 32,
+      "elapsed_s": 5.04
+    },
+    {
+      "attempt_idx": 10,
+      "obj_episode_id": 10,
+      "env_seed": 26200010,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 4.31
+    },
+    {
+      "attempt_idx": 11,
+      "obj_episode_id": 11,
+      "env_seed": 26200011,
+      "success": false,
+      "steps": 60,
+      "elapsed_s": 7.79
+    },
+    {
+      "attempt_idx": 12,
+      "obj_episode_id": 12,
+      "env_seed": 26200012,
+      "success": true,
+      "steps": 28,
+      "elapsed_s": 4.12
+    },
+    {
+      "attempt_idx": 13,
+      "obj_episode_id": 13,
+      "env_seed": 26200013,
+      "success": true,
+      "steps": 31,
+      "elapsed_s": 4.97
+    },
+    {
+      "attempt_idx": 14,
+      "obj_episode_id": 14,
+      "env_seed": 26200014,
+      "success": true,
+      "steps": 29,
+      "elapsed_s": 4.48
+    },
+    {
+      "attempt_idx": 15,
+      "obj_episode_id": 15,
+      "env_seed": 26200015,
+      "success": true,
+      "steps": 31,
+      "elapsed_s": 5.33
+    },
+    {
+      "attempt_idx": 16,
+      "obj_episode_id": 16,
+      "env_seed": 26200016,
+      "success": true,
+      "steps": 27,
+      "elapsed_s": 4.58
+    },
+    {
+      "attempt_idx": 17,
+      "obj_episode_id": 17,
+      "env_seed": 26200017,
+      "success": true,
+      "steps": 30,
+      "elapsed_s": 4.54
+    },
+    {
+      "attempt_idx": 18,
+      "obj_episode_id": 18,
+      "env_seed": 26200018,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 4.08
+    },
+    {
+      "attempt_idx": 19,
+      "obj_episode_id": 19,
+      "env_seed": 26200019,
+      "success": true,
+      "steps": 31,
+      "elapsed_s": 4.64
+    },
+    {
+      "attempt_idx": 20,
+      "obj_episode_id": 20,
+      "env_seed": 26200020,
+      "success": true,
+      "steps": 25,
+      "elapsed_s": 4.15
+    },
+    {
+      "attempt_idx": 21,
+      "obj_episode_id": 21,
+      "env_seed": 26200021,
+      "success": true,
+      "steps": 29,
+      "elapsed_s": 4.13
+    },
+    {
+      "attempt_idx": 22,
+      "obj_episode_id": 22,
+      "env_seed": 26200022,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 3.82
+    },
+    {
+      "attempt_idx": 23,
+      "obj_episode_id": 23,
+      "env_seed": 26200023,
+      "success": true,
+      "steps": 32,
+      "elapsed_s": 5.35
+    },
+    {
+      "attempt_idx": 24,
+      "obj_episode_id": 0,
+      "env_seed": 26200024,
+      "success": true,
+      "steps": 59,
+      "elapsed_s": 8.43
+    },
+    {
+      "attempt_idx": 25,
+      "obj_episode_id": 1,
+      "env_seed": 26200025,
+      "success": true,
+      "steps": 37,
+      "elapsed_s": 5.65
+    },
+    {
+      "attempt_idx": 26,
+      "obj_episode_id": 2,
+      "env_seed": 26200026,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 3.77
+    },
+    {
+      "attempt_idx": 27,
+      "obj_episode_id": 3,
+      "env_seed": 26200027,
+      "success": true,
+      "steps": 35,
+      "elapsed_s": 5.39
+    },
+    {
+      "attempt_idx": 28,
+      "obj_episode_id": 4,
+      "env_seed": 26200028,
+      "success": false,
+      "steps": 60,
+      "elapsed_s": 6.96
+    },
+    {
+      "attempt_idx": 29,
+      "obj_episode_id": 5,
+      "env_seed": 26200029,
+      "success": true,
+      "steps": 38,
+      "elapsed_s": 5.83
+    },
+    {
+      "attempt_idx": 30,
+      "obj_episode_id": 6,
+      "env_seed": 26200030,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 4.33
+    },
+    {
+      "attempt_idx": 31,
+      "obj_episode_id": 7,
+      "env_seed": 26200031,
+      "success": false,
+      "steps": 60,
+      "elapsed_s": 8.02
+    },
+    {
+      "attempt_idx": 32,
+      "obj_episode_id": 8,
+      "env_seed": 26200032,
+      "success": true,
+      "steps": 26,
+      "elapsed_s": 4.19
+    },
+    {
+      "attempt_idx": 33,
+      "obj_episode_id": 9,
+      "env_seed": 26200033,
+      "success": true,
+      "steps": 34,
+      "elapsed_s": 5.31
+    },
+    {
+      "attempt_idx": 34,
+      "obj_episode_id": 10,
+      "env_seed": 26200034,
+      "success": true,
+      "steps": 24,
+      "elapsed_s": 4.08
+    },
+    {
+      "attempt_idx": 35,
+      "obj_episode_id": 11,
+      "env_seed": 26200035,
+      "success": false,
+      "steps": 60,
+      "elapsed_s": 7.87
+    },
+    {
+      "attempt_idx": 36,
+      "obj_episode_id": 12,
+      "env_seed": 26200036,
+      "success": true,
+      "steps": 28,
+      "elapsed_s": 4.2
+    },
+    {
+      "attempt_idx": 37,
+      "obj_episode_id": 13,
+      "env_seed": 26200037,
+      "success": true,
+      "steps": 33,
+      "elapsed_s": 5.03
+    },
+    {
+      "attempt_idx": 38,
+      "obj_episode_id": 14,
+      "env_seed": 26200038,
+      "success": true,
+      "steps": 29,
+      "elapsed_s": 4.56
+    },
+    {
+      "attempt_idx": 39,
+      "obj_episode_id": 15,
+      "env_seed": 26200039,
+      "success": true,
+      "steps": 31,
+      "elapsed_s": 5.35
+    },
+    {
+      "attempt_idx": 40,
+      "obj_episode_id": 16,
+      "env_seed": 26200040,
+      "success": true,
+      "steps": 28,
+      "elapsed_s": 4.27
+    }
+  ]
+}

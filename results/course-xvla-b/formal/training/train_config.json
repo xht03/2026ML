@@ -1,0 +1,43 @@
+{
+  "base_model": "2toINF/X-VLA-WidowX",
+  "base_revision": "8d7ea1aaa948665d44129a3ff488629b955fc0f9",
+  "trainable_params": 16378160,
+  "total_params": 895860616,
+  "trainable_pct": 1.8282,
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": "all-linear"
+  },
+  "optimizer": {
+    "type": "AdamW",
+    "lr": 8e-05,
+    "min_lr": 1e-05,
+    "warmup_steps": 50,
+    "weight_decay": 0.01
+  },
+  "steps": 600,
+  "micro_batch_size": 4,
+  "grad_accum": 4,
+  "effective_batch_size": 16,
+  "proprio_noise_std": 0.002,
+  "seed": 42,
+  "train_trajs": {
+    "widowx_put_eggplant_in_basket": 42,
+    "widowx_spoon_on_towel": 30
+  },
+  "train_frames": {
+    "widowx_put_eggplant_in_basket": 1679,
+    "widowx_spoon_on_towel": 896
+  },
+  "val_trajs": {
+    "widowx_put_eggplant_in_basket": 8,
+    "widowx_spoon_on_towel": 5
+  },
+  "val_frames": {
+    "widowx_put_eggplant_in_basket": 302,
+    "widowx_spoon_on_towel": 178
+  },
+  "gpu": "NVIDIA GeForce RTX 5090"
+}

@@ -1,0 +1,4 @@
+model,task,successes,episodes,success_rate_pct,avg_success_steps
+xvla_base_h8,widowx_spoon_on_towel,9,10,90.0,35.0
+xvla_base_h8,widowx_put_eggplant_in_basket,0,10,0.0,
+xvla_base_h8,B-SimplerScore,9,20,45.0,
